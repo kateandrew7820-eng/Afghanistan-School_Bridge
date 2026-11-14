@@ -1,3 +1,4 @@
+import { SubmissionPagination } from '@/components/SubmissionPagination';
 import { useState } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useSubmissions } from '@/hooks/useSubmissions';
@@ -9,16 +10,13 @@ import { BarChart3 } from 'lucide-react';
 
 export default function ProvinceSubmissions() {
   const { profile } = useAuth();
-  const { data, loading } = useSubmissions({ province: profile?.province });
   const { approve, reject, isUpdating } = useSubmissionActions();
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [typeFilter, setTypeFilter] = useState<string>('all');
 
-  const filtered = (data?.submissions ?? []).filter(s => {
-    if (statusFilter !== 'all' && s.status !== statusFilter) return false;
-    if (typeFilter !== 'all' && s.type !== typeFilter) return false;
-    return true;
-  });
+  const pagination = useSubmissions({ province: profile?.province, status: statusFilter, type: typeFilter });
+  const { data, loading } = pagination;
+  const filtered = data?.submissions ?? [];
 
   return (
     <div className="space-y-6">
@@ -49,11 +47,11 @@ export default function ProvinceSubmissions() {
             <SelectItem value="form">فورم</SelectItem>
           </SelectContent>
         </Select>
-        <Badge variant="secondary" className="mr-auto">{filtered.length} ارسال</Badge>
+        <Badge variant="secondary" className="mr-auto">{data?.filteredTotal ?? 0} ارسال</Badge>
       </div>
 
       <SubmissionList
-        title={`ارسال‌ها (${filtered.length})`}
+        title={`ارسال‌ها (${data?.filteredTotal ?? 0})`}
         submissions={filtered}
         loading={loading}
         emptyMessage="هیچ ارسالی یافت نشد"
@@ -62,6 +60,7 @@ export default function ProvinceSubmissions() {
         onReject={reject}
         actionLoading={isUpdating}
       />
+      <SubmissionPagination {...pagination} />
     </div>
   );
 }

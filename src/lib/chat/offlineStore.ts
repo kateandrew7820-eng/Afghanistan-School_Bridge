@@ -1,4 +1,5 @@
 import { supabase } from '@/integrations/supabase/client';
+import { withSyncLock } from '@/lib/syncLock';
 import { uploadChatAttachment } from '@/lib/chat/attachments';
 import type { ConversationSummary } from '@/hooks/useConversations';
 import type { ChatMessage } from '@/hooks/useMessages';
@@ -34,7 +35,6 @@ const OUTBOX_STORE = 'outbox';
 const MESSAGE_CACHE_LIMIT = 200;
 const MAX_RETRY_DELAY = 6 * 60 * 60 * 1000;
 let dbPromise: Promise<IDBDatabase> | undefined;
-let syncState: { userId: string; promise: Promise<void> } | undefined;
 
 function openDb(): Promise<IDBDatabase> {
   if (typeof indexedDB === 'undefined') return Promise.reject(new Error('IndexedDB is unavailable.'));
@@ -216,16 +216,13 @@ function isPermanent(error: { code?: string; status?: number }): boolean {
 }
 
 export async function syncQueuedChatMessages(userId: string): Promise<void> {
-  if (syncState) {
-    if (syncState.userId === userId) return syncState.promise;
-    await syncState.promise;
-    return syncQueuedChatMessages(userId);
-  }
-  const promise = (async () => {
+  return withSyncLock(`schoolbridge-chat:${userId}`, async () => {
     const entries = await listQueuedChatMessages(userId);
     for (const entry of entries) {
       if (entry.status !== 'pending' || entry.nextAttemptAt > Date.now()) continue;
       try {
+        const { data: { session } } = await supabase.auth.getSession();
+        if (session?.user.id !== userId) break;
         let attachmentPath: string | null = null;
         if (entry.file && entry.attachmentName) {
           const { path } = await uploadChatAttachment(
@@ -262,13 +259,7 @@ export async function syncQueuedChatMessages(userId: string): Promise<void> {
         if (!navigator.onLine || !isPermanent(issue)) break;
       }
     }
-  })();
-  syncState = { userId, promise };
-  try {
-    await promise;
-  } finally {
-    if (syncState?.promise === promise) syncState = undefined;
-  }
+  });
 }
 
 export async function retryQueuedChatMessage(id: string): Promise<void> {

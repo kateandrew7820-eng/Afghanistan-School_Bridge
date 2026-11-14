@@ -17,22 +17,12 @@ export default function MinistryAnalytics() {
   ] : [];
 
   const typeData = data ? [
-    { name: 'آمار', count: data.submissions.filter(s => s.type === 'statistics').length },
-    { name: 'گزارش', count: data.submissions.filter(s => s.type === 'report').length },
-    { name: 'فورم', count: data.submissions.filter(s => s.type === 'form').length },
+    { name: 'آمار', count: data.byType.statistics },
+    { name: 'گزارش', count: data.byType.report },
+    { name: 'فورم', count: data.byType.form },
   ] : [];
 
-  // Group by province for comparison
-  const provinceMap = new Map<string, number>();
-  for (const s of data?.submissions ?? []) {
-    if (s.province) {
-      provinceMap.set(s.province, (provinceMap.get(s.province) ?? 0) + 1);
-    }
-  }
-  const provinceData = Array.from(provinceMap.entries())
-    .map(([name, count]) => ({ name, count }))
-    .sort((a, b) => b.count - a.count)
-    .slice(0, 10);
+  const provinceData = data?.byProvince.slice(0, 10) ?? [];
 
   const approvalRate = data && data.stats.total > 0
     ? Math.round((data.stats.approved / data.stats.total) * 100)

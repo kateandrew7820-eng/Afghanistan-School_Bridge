@@ -20,9 +20,9 @@ export default function ProvinceAnalytics() {
 
   // Group submissions by type
   const typeData = data ? [
-    { name: 'آمار', count: data.submissions.filter(s => s.type === 'statistics').length },
-    { name: 'گزارش', count: data.submissions.filter(s => s.type === 'report').length },
-    { name: 'فورم', count: data.submissions.filter(s => s.type === 'form').length },
+    { name: 'آمار', count: data.byType.statistics },
+    { name: 'گزارش', count: data.byType.report },
+    { name: 'فورم', count: data.byType.form },
   ] : [];
 
   const approvalRate = data && data.stats.total > 0

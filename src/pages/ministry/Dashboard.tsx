@@ -23,20 +23,7 @@ export default function MinistryDashboard() {
   const { data, loading, error, refetch } = useSubmissions({ enabled: !isDemoMode });
   const { approve, reject, isUpdating } = useSubmissionActions();
 
-  // Province breakdown
-  const { data: provinceBreakdown } = useQuery({
-    queryKey: ['province-breakdown'],
-    queryFn: async () => {
-      const { data } = await supabase.from('schools').select('province');
-      const counts: Record<string, number> = {};
-      for (const s of data ?? []) {
-        if (s.province) counts[s.province] = (counts[s.province] || 0) + 1;
-      }
-      return Object.entries(counts).map(([name, schoolCount]) => ({ name, schoolCount })).sort((a, b) => b.schoolCount - a.schoolCount);
-    },
-    enabled: !isDemoMode,
-    staleTime: 60_000,
-  });
+  const provinceBreakdown = data?.schoolGroups;
 
   const stats = useMemo(() => {
     if (isDemoMode) {
@@ -61,31 +48,8 @@ export default function MinistryDashboard() {
   const teacherRatio = stats.teachers > 0 ? Math.round(stats.students / stats.teachers) : 0;
   const recent = data?.submissions.slice(0, 8) ?? [];
 
-  // 14-day submission sparkline
-  const submissionTrend = useMemo(() => {
-    const days = 14;
-    const buckets = new Array(days).fill(0);
-    const now = Date.now();
-    const dayMs = 86400000;
-    for (const s of data?.submissions ?? []) {
-      const idx = days - 1 - Math.floor((now - +new Date(s.created_at)) / dayMs);
-      if (idx >= 0 && idx < days) buckets[idx]++;
-    }
-    return buckets;
-  }, [data]);
-
-  const approvedTrend = useMemo(() => {
-    const days = 14;
-    const buckets = new Array(days).fill(0);
-    const now = Date.now();
-    const dayMs = 86400000;
-    for (const s of data?.submissions ?? []) {
-      if (s.status !== 'approved') continue;
-      const idx = days - 1 - Math.floor((now - +new Date(s.created_at)) / dayMs);
-      if (idx >= 0 && idx < days) buckets[idx]++;
-    }
-    return buckets;
-  }, [data]);
+  const submissionTrend = data?.submissionTrend ?? [];
+  const approvedTrend = data?.approvedTrend ?? [];
 
   const half = Math.floor(submissionTrend.length / 2);
   const recentSum = submissionTrend.slice(half).reduce((a, b) => a + b, 0);
@@ -120,7 +84,7 @@ export default function MinistryDashboard() {
       <div className="grid gap-3 md:grid-cols-3">
         <KpiCard
           label="مجموع ارسال‌ها (۱۴ روز اخیر)"
-          value={stats.total}
+          value={submissionTrend.reduce((a, b) => a + b, 0)}
           icon={BarChart3}
           loading={loading && !isDemoMode}
           sparkline={submissionTrend}

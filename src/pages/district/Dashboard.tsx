@@ -33,7 +33,7 @@ export default function DistrictDashboard() {
         .from('schools')
         .select('id, name, code')
         .eq('district', district)
-        .eq('is_active', true);
+        .eq('is_active', true).limit(5);
       return data ?? [];
     },
     enabled: !!district,
@@ -81,7 +81,7 @@ export default function DistrictDashboard() {
       {/* KPIs */}
       <section aria-label="شاخص‌های کلیدی" className="grid grid-cols-2 md:grid-cols-4 gap-3">
         <KpiCard
-          label="مکاتب فعال" value={schools?.length ?? data?.schoolCount}
+          label="مکاتب فعال" value={data?.activeSchoolCount}
           icon={School} tone="info" loading={loading}
           to="/district/schools" hint="مکاتب ولسوالی شما"
         />

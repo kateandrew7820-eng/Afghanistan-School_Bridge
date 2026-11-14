@@ -4,11 +4,13 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 const mocks = vi.hoisted(() => ({
   from: vi.fn(),
   insert: vi.fn(),
+  getSession: vi.fn(),
 }));
 
 vi.mock('@/integrations/supabase/client', () => ({
   supabase: {
     from: mocks.from,
+    auth: { getSession: mocks.getSession },
   },
 }));
 
@@ -44,6 +46,7 @@ describe('offline chat storage', () => {
 
   it('keeps an outgoing message in the outbox until the server accepts it', async () => {
     const userId = `user-${crypto.randomUUID()}`;
+    mocks.getSession.mockResolvedValue({ data: { session: { user: { id: userId } } } });
     const message = await queueChatMessage({
       id: crypto.randomUUID(),
       userId,

@@ -7,11 +7,13 @@ const mocks = vi.hoisted(() => ({
   insert: vi.fn(),
   storageFrom: vi.fn(),
   upload: vi.fn(),
+  getSession: vi.fn(),
 }));
 
 vi.mock('@/integrations/supabase/client', () => ({
   supabase: {
     from: mocks.from,
+    auth: { getSession: mocks.getSession },
     storage: { from: mocks.storageFrom },
   },
 }));
@@ -32,6 +34,10 @@ describe('offline persistence', () => {
     mocks.insert.mockResolvedValue({ error: null });
     mocks.storageFrom.mockReturnValue({ upload: mocks.upload });
     mocks.upload.mockResolvedValue({ error: null });
+    mocks.getSession.mockImplementation(async () => {
+      const pending = (await getOfflineSubmissions()).find(s => s.status === 'pending');
+      return { data: { session: { user: { id: pending?.userId } } } };
+    });
   });
 
   it('restores a saved form draft and preserves attached file blobs', async () => {
@@ -98,6 +104,7 @@ describe('offline persistence', () => {
 
   it('marks permanent server errors for attention and permits a manual retry', async () => {
     const userId = `user-${crypto.randomUUID()}`;
+    mocks.getSession.mockResolvedValue({ data: { session: { user: { id: userId } } } });
     mocks.insert.mockResolvedValueOnce({ error: { status: 400, message: 'Invalid submission' } });
     const queued = await enqueueSubmission({
       userId,
@@ -119,5 +126,14 @@ describe('offline persistence', () => {
     await syncOfflineSubmissions(userId);
     saved = (await getOfflineSubmissions()).find(({ id }) => id === queued.id);
     expect(saved?.status).toBe('synced');
+  });
+
+  it('does not send another account’s queued work', async () => {
+    const userId = crypto.randomUUID();
+    const queued = await enqueueSubmission({ userId, kind: 'form', payload: { school_id: 'school-1', submitted_by: userId, form_type: 'test', form_data: { title: 'Saved' } } });
+    mocks.getSession.mockResolvedValue({ data: { session: { user: { id: 'other-user' } } } });
+    await syncOfflineSubmissions(userId);
+    expect(mocks.insert).not.toHaveBeenCalled();
+    expect((await getOfflineSubmissions()).find(s => s.id === queued.id)?.status).toBe('pending');
   });
 });

@@ -1,3 +1,4 @@
+import { SubmissionPagination } from '@/components/SubmissionPagination';
 import { ReactNode, useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useSubmissions } from '@/hooks/useSubmissions';
@@ -29,7 +30,6 @@ interface Props {
  * links work consistently.
  */
 export function VerificationInbox({ title, subtitle, icon, scope, canAct = true }: Props) {
-  const { data, loading } = useSubmissions(scope);
   const { approve, reject, isUpdating, actorStage } = useSubmissionActions();
 
   const [params, setParams] = useSearchParams();
@@ -44,21 +44,10 @@ export function VerificationInbox({ title, subtitle, icon, scope, canAct = true 
     setParams(p, { replace: true });
   };
 
-  const filtered = useMemo(() => {
-    const list = data?.submissions ?? [];
-    const needle = q.trim().toLowerCase();
-    return list.filter((s: any) => {
-      if (status !== 'all' && s.status !== status) return false;
-      // Only show pending items at THIS role's stage so the approval chain works.
-      if (status === 'pending' && actorStage && s.current_stage !== actorStage) return false;
-      if (type !== 'all' && s.type !== type) return false;
-      if (needle) {
-        const hay = `${s.title ?? ''} ${s.school_name ?? ''}`.toLowerCase();
-        if (!hay.includes(needle)) return false;
-      }
-      return true;
-    });
-  }, [data, status, type, q, actorStage]);
+  const pagination = useSubmissions({ ...scope, status, type, search: q,
+    stage: status === 'pending' ? actorStage : null });
+  const { data, loading } = pagination;
+  const filtered = data?.submissions ?? [];
 
   return (
     <div className="space-y-6">
@@ -106,11 +95,11 @@ export function VerificationInbox({ title, subtitle, icon, scope, canAct = true 
             className="h-9 pe-8"
           />
         </div>
-        <Badge variant="secondary" className="ms-auto">{filtered.length} ارسال</Badge>
+        <Badge variant="secondary" className="ms-auto">{data?.filteredTotal ?? 0} ارسال</Badge>
       </div>
 
       <SubmissionList
-        title={status === 'pending' ? `در انتظار تأیید (${filtered.length})` : `ارسال‌ها (${filtered.length})`}
+        title={status === 'pending' ? `در انتظار تأیید (${data?.filteredTotal ?? 0})` : `ارسال‌ها (${data?.filteredTotal ?? 0})`}
         submissions={filtered}
         loading={loading}
         emptyMessage={status === 'pending' ? 'هیچ ارسال در انتظار تأیید وجود ندارد 🎉' : 'هیچ ارسالی با فیلترهای انتخاب شده یافت نشد'}
@@ -119,6 +108,7 @@ export function VerificationInbox({ title, subtitle, icon, scope, canAct = true 
         onReject={canAct ? reject : undefined}
         actionLoading={isUpdating}
       />
+      <SubmissionPagination {...pagination} />
     </div>
   );
 }

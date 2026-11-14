@@ -69,7 +69,7 @@ export async function getUserRole(userId: string): Promise<FetchUserRoleResponse
       .from('user_roles')
       .select('role')
       .eq('user_id', userId)
-      .single();
+      .maybeSingle();
     
     // Handle not found (new user case)
     if (error?.code === 'PGRST116') {
@@ -113,7 +113,7 @@ export async function getUserProfile(userId: string): Promise<FetchUserProfileRe
     // Reduces query time and allows faster redirect to dashboard
     const { data, error } = await supabase
       .from('profiles')
-      .select('id, user_id, full_name, school_id, district, province, role, status, school_name, phone_number, verified_by_user_id, verified_at, rejection_reason')
+      .select('id, user_id, full_name, school_id, district, province, role, status, school_name, phone_number, verified_by_user_id, verified_at, rejection_reason, schools(id, name, code, province, district)')
       .eq('user_id', userId)
       .single();
     

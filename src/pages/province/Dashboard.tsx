@@ -22,24 +22,7 @@ export default function ProvinceDashboard() {
 
   const { approve, reject, isUpdating } = useSubmissionActions();
 
-  // District breakdown
-  const { data: districtBreakdown } = useQuery({
-    queryKey: ['district-breakdown', province],
-    queryFn: async () => {
-      if (!province) return [];
-      const { data } = await supabase
-        .from('schools')
-        .select('district')
-        .eq('province', province);
-      const counts: Record<string, number> = {};
-      for (const s of data ?? []) {
-        if (s.district) counts[s.district] = (counts[s.district] || 0) + 1;
-      }
-      return Object.entries(counts).map(([name, schoolCount]) => ({ name, schoolCount })).sort((a, b) => b.schoolCount - a.schoolCount);
-    },
-    enabled: !!province,
-    staleTime: 60_000,
-  });
+  const districtBreakdown = data?.schoolGroups;
 
   const stats = data?.stats;
   const recent = data?.submissions.slice(0, 8) ?? [];

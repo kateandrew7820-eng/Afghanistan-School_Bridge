@@ -84,7 +84,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [devQuickProfile, setDevQuickProfile] = useState<Profile | null>(null);
 
   // Prevent concurrent loadUserData calls
-  const loadingRef = useRef(false);
+  const activeUserId = useRef<string | null>(null);
+  const hydrationVersion = useRef(0);
 
   const effectiveRole = isDemoMode ? demoRole : (isDevQuickMode ? 'teacher' : role);
   const effectiveTier = isDemoMode ? demoTier : (isDevQuickMode ? 'school' : getRoleTier(role));
@@ -95,8 +96,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
    * Uses a ref guard to prevent concurrent calls
    */
   const loadUserData = useCallback(async (userId: string) => {
-    if (loadingRef.current) return;
-    loadingRef.current = true;
+    const version = ++hydrationVersion.current;
     setProfileLoading(true);
     const cachedUserData = readCachedUserData(userId);
     try {
@@ -105,6 +105,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         getUserProfile(userId),
       ]);
 
+      if (version !== hydrationVersion.current || activeUserId.current !== userId) return;
       if (roleResult.error) {
         console.warn('[Auth] Role fetch failed, using default:', roleResult.error.message);
         setRole(cachedUserData?.role ?? 'school');
@@ -130,12 +131,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         }
       }
     } catch (err) {
+      if (version !== hydrationVersion.current || activeUserId.current !== userId) return;
       console.error('[Auth] loadUserData failed:', err);
       setRole(cachedUserData?.role ?? 'school');
       setProfile(cachedUserData?.profile ?? null);
     } finally {
-      loadingRef.current = false;
-      setProfileLoading(false);
+      if (version === hydrationVersion.current && activeUserId.current === userId) setProfileLoading(false);
     }
   }, []);
 
@@ -154,6 +155,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         if (!isMounted) return;
 
         if (currentSession?.user) {
+          activeUserId.current = currentSession.user.id;
           setUser(currentSession.user);
           setSession(currentSession);
           await loadUserData(currentSession.user.id);
@@ -181,12 +183,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         if (event === 'INITIAL_SESSION') return;
         
         console.log('[Auth] onAuthStateChange:', event);
+        activeUserId.current = newSession?.user.id ?? null;
+        hydrationVersion.current++;
         setSession(newSession);
         setUser(newSession?.user ?? null);
 
         if (event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED') {
           if (newSession?.user) {
-            loadUserData(newSession.user.id);
+            window.setTimeout(() => { void loadUserData(newSession.user.id); }, 0);
           }
         } else if (event === 'SIGNED_OUT') {
           try {
@@ -295,6 +299,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   };
 
   const signOut = async () => {
+    activeUserId.current = null;
+    hydrationVersion.current++;
     setUser(null);
     setSession(null);
     setProfile(null);

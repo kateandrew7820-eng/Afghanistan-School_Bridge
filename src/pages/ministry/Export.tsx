@@ -1,3 +1,5 @@
+import { fetchAllSubmissions } from '@/lib/submissionQueries';
+import { sanitizeError } from '@/lib/sanitizeError';
 import { useState } from 'react';
 import { useSubmissions } from '@/hooks/useSubmissions';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -23,25 +25,19 @@ function downloadCSV(filename: string, content: string) {
 }
 
 export default function MinistryExport() {
-  const { data, loading } = useSubmissions({});
   const { toast } = useToast();
   const [exporting, setExporting] = useState(false);
   const [from, setFrom] = useState('');
   const [to, setTo] = useState('');
   const [status, setStatus] = useState<string>('all');
 
-  const rows = (data?.submissions ?? []).filter(s => {
-    if (status !== 'all' && s.status !== status) return false;
-    const d = new Date(s.created_at);
-    if (from && d < new Date(from)) return false;
-    if (to && d > new Date(to + 'T23:59:59')) return false;
-    return true;
-  });
+  const filters = { from, to, status };
+  const { data, loading } = useSubmissions(filters);
 
-  const exportCsv = (type: 'all' | 'statistics' | 'report' | 'form') => {
+  const exportCsv = async (type: 'all' | 'statistics' | 'report' | 'form') => {
     setExporting(true);
     try {
-      const filtered = type === 'all' ? rows : rows.filter(s => s.type === type);
+      const filtered = await fetchAllSubmissions({ ...filters, type });
       const headers = ['شناسه', 'نوع', 'وضعیت', 'ولایت', 'ولسوالی', 'تاریخ ایجاد'];
       const csv = toCSV(headers, filtered.map(s => [
         s.id, TYPE_LABELS[s.type] ?? s.type, STATUS_CONFIG[s.status]?.label ?? s.status,
@@ -49,12 +45,13 @@ export default function MinistryExport() {
       ]));
       downloadCSV(`submissions-${type}-${new Date().toISOString().slice(0, 10)}.csv`, csv);
       toast({ title: 'موفقیت', description: `${filtered.length} رکورد دانلود شد` });
-    } finally { setExporting(false); }
+    } catch (error) { toast({ title: 'خطا', description: sanitizeError(error), variant: 'destructive' }); } finally { setExporting(false); }
   };
 
   const exportXlsx = async () => {
     setExporting(true);
     try {
+      const rows = await fetchAllSubmissions(filters);
       const grouped = {
         همه: rows.map(s => ({
           شناسه: s.id, نوع: TYPE_LABELS[s.type] ?? s.type,
@@ -73,7 +70,7 @@ export default function MinistryExport() {
       };
       await exportToXlsx(`SchoolBridge-${new Date().toISOString().slice(0, 10)}.xlsx`, grouped);
       toast({ title: 'موفقیت', description: 'فایل Excel دانلود شد' });
-    } finally { setExporting(false); }
+    } catch (error) { toast({ title: 'خطا', description: sanitizeError(error), variant: 'destructive' }); } finally { setExporting(false); }
   };
 
   return (
@@ -112,10 +109,10 @@ export default function MinistryExport() {
       <Card className="border-primary/30">
         <CardHeader className="pb-2">
           <CardTitle className="text-sm flex items-center gap-2"><FileSpreadsheet className="h-4 w-4 text-primary" />Excel کامل</CardTitle>
-          <CardDescription>{rows.length} رکورد در ۴ شیت جداگانه</CardDescription>
+          <CardDescription>{data?.filteredTotal ?? 0} رکورد در ۴ شیت جداگانه</CardDescription>
         </CardHeader>
         <CardContent>
-          <Button onClick={exportXlsx} disabled={loading || exporting || rows.length === 0}>
+          <Button onClick={exportXlsx} disabled={loading || exporting || (data?.filteredTotal ?? 0) === 0}>
             {exporting ? <Loader2 className="h-4 w-4 animate-spin ml-1" /> : <FileSpreadsheet className="h-4 w-4 ml-1" />}
             دانلود XLSX
           </Button>
@@ -124,10 +121,10 @@ export default function MinistryExport() {
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {([
-          { type: 'all', label: 'همه (CSV)', icon: Download, count: rows.length },
-          { type: 'statistics', label: 'آمار (CSV)', icon: BarChart3, count: rows.filter(s => s.type === 'statistics').length },
-          { type: 'report', label: 'گزارش‌ها (CSV)', icon: FileText, count: rows.filter(s => s.type === 'report').length },
-          { type: 'form', label: 'فورم‌ها (CSV)', icon: ClipboardList, count: rows.filter(s => s.type === 'form').length },
+          { type: 'all', label: 'همه (CSV)', icon: Download, count: data?.filteredTotal ?? 0 },
+          { type: 'statistics', label: 'آمار (CSV)', icon: BarChart3, count: data?.byType.statistics ?? 0 },
+          { type: 'report', label: 'گزارش‌ها (CSV)', icon: FileText, count: data?.byType.report ?? 0 },
+          { type: 'form', label: 'فورم‌ها (CSV)', icon: ClipboardList, count: data?.byType.form ?? 0 },
         ] as const).map(item => (
           <Card key={item.type}>
             <CardHeader className="pb-2">

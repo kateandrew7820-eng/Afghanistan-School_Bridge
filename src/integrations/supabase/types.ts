@@ -1700,7 +1700,21 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      submission_listing: {
+        Row: {
+          created_at: string | null
+          current_stage: Database["public"]["Enums"]["review_stage"] | null
+          district: string | null
+          id: string | null
+          province: string | null
+          school_id: string | null
+          school_name: string | null
+          status: string | null
+          title: string | null
+          type: string | null
+        }
+        Relationships: []
+      }
     }
     Functions: {
       add_chat_contact: {
@@ -1732,6 +1746,7 @@ export type Database = {
         Returns: boolean
       }
       can_manage_academics: { Args: { _school_id: string }; Returns: boolean }
+      can_read_academics: { Args: { _school_id: string }; Returns: boolean }
       can_record_academics: { Args: { _school_id: string }; Returns: boolean }
       can_send_chat_message: {
         Args: { _conversation: string; _sender: string }
@@ -1758,6 +1773,17 @@ export type Database = {
           user_id: string
         }[]
       }
+      get_academic_admin_rollup: {
+        Args: {
+          _academic_year?: string
+          _district?: string
+          _gender?: string
+          _level: string
+          _province?: string
+          _subject?: string
+        }
+        Returns: Json
+      }
       get_chat_contact_details: {
         Args: { _contact_user_id: string }
         Returns: {
@@ -1776,6 +1802,20 @@ export type Database = {
           role: string
           user_id: string
         }[]
+      }
+      get_submissions_summary: {
+        Args: {
+          _district?: string
+          _from?: string
+          _province?: string
+          _q?: string
+          _school_id?: string
+          _stage?: string
+          _status?: string
+          _to?: string
+          _type?: string
+        }
+        Returns: Json
       }
       get_user_conversations: {
         Args: { _limit?: number; _offset?: number }

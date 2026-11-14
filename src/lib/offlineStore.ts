@@ -1,4 +1,5 @@
 import { supabase } from '@/integrations/supabase/client';
+import { withSyncLock } from '@/lib/syncLock';
 
 export type OfflineSubmissionKind = 'form' | 'statistics' | 'report' | 'profile';
 export type OfflineSubmissionStatus = 'pending' | 'failed' | 'synced';
@@ -30,7 +31,6 @@ const SUBMISSIONS_STORE = 'submissions';
 const MAX_RETRY_DELAY = 6 * 60 * 60 * 1000;
 const RETENTION_PERIOD = 7 * 24 * 60 * 60 * 1000;
 let databasePromise: Promise<IDBDatabase> | undefined;
-let syncPromise: Promise<void> | undefined;
 let persistenceRequested = false;
 
 function openDatabase(): Promise<IDBDatabase> {
@@ -329,9 +329,7 @@ function nullableNumberValue(payload: Record<string, unknown>, key: string): num
 }
 
 export async function syncOfflineSubmissions(userId: string): Promise<void> {
-  if (syncPromise) return syncPromise;
-
-  syncPromise = (async () => {
+  return withSyncLock(`schoolbridge-submissions:${userId}`, async () => {
     const entries = await getOfflineSubmissions();
     const now = Date.now();
 
@@ -348,6 +346,8 @@ export async function syncOfflineSubmissions(userId: string): Promise<void> {
       if (entry.userId !== userId || entry.status === 'failed' || entry.nextAttemptAt > Date.now()) continue;
 
       try {
+        const { data: { session } } = await supabase.auth.getSession();
+        if (session?.user.id !== userId) break;
         await sendSubmission(entry);
         await updateSubmission(entry.id, { status: 'synced', lastError: undefined });
       } catch (error) {
@@ -364,11 +364,7 @@ export async function syncOfflineSubmissions(userId: string): Promise<void> {
               issue.status >= 500 || issue.status === 408 || issue.status === 429))) break;
       }
     }
-  })().finally(() => {
-    syncPromise = undefined;
   });
-
-  return syncPromise;
 }
 
 export async function retryOfflineSubmission(id: string): Promise<void> {

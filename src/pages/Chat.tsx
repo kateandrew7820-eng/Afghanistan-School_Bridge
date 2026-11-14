@@ -20,7 +20,7 @@ import { cn } from '@/lib/utils';
 export default function Chat() {
   const { user, role } = useAuth();
   const navigate = useNavigate();
-  const { conversations, loading, reload } = useConversations();
+  const { conversations, loading, reload, hasMore: hasMoreConversations, loadMore } = useConversations();
   const [searchParams, setSearchParams] = useSearchParams();
   const activeId = searchParams.get('c');
   const activeConv = useMemo(() => conversations.find((c) => c.id === activeId) ?? null, [conversations, activeId]);
@@ -84,6 +84,8 @@ export default function Chat() {
             onSelect={(id) => setActive(id)}
             onNewConversation={() => setNewOpen(true)}
             loading={loading}
+            hasMore={hasMoreConversations}
+            onLoadMore={loadMore}
           />
         </div>
 

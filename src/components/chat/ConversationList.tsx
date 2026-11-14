@@ -13,6 +13,8 @@ interface Props {
   onSelect: (id: string) => void;
   onNewConversation: () => void;
   loading: boolean;
+  hasMore?: boolean;
+  onLoadMore?: () => void;
 }
 
 type Filter = 'all' | 'unread' | 'group' | 'direct';
@@ -31,6 +33,8 @@ export function ConversationList({
   onSelect,
   onNewConversation,
   loading,
+  hasMore,
+  onLoadMore,
 }: Props) {
   const [search, setSearch] = useState('');
   const [filter, setFilter] = useState<Filter>('all');
@@ -102,6 +106,7 @@ export function ConversationList({
             />
           ))
         )}
+        {hasMore && <Button variant="ghost" className="w-full" onClick={onLoadMore} disabled={loading}>گفتگوهای بیشتر</Button>}
       </div>
     </div>
   );
