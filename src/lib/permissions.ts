@@ -10,6 +10,9 @@ export interface RolePermissions {
   canViewAllSubmissions: boolean;
   canApproveVerification: boolean;
   canManageSchools: boolean;
+  canConfirmSchools: boolean;
+  canAddStudents: boolean;
+  canApproveStudents: boolean;
   canSendAnnouncements: boolean;
   canSetDeadlines: boolean;
   canViewNationalStats: boolean;
@@ -30,6 +33,9 @@ export function getRolePermissions(role: UserRole | null): RolePermissions {
     canViewAllSubmissions: false,
     canApproveVerification: false,
     canManageSchools: false,
+    canConfirmSchools: false,
+    canAddStudents: false,
+    canApproveStudents: false,
     canSendAnnouncements: false,
     canSetDeadlines: false,
     canViewNationalStats: false,
@@ -40,14 +46,28 @@ export function getRolePermissions(role: UserRole | null): RolePermissions {
 
   switch (role) {
     case 'school':
+      return {
+        ...basePermissions,
+        canSubmitReports: true,
+        canSubmitForms: true,
+      };
+
     case 'teacher':
+      return {
+        ...basePermissions,
+        canSubmitReports: true,
+        canSubmitForms: true,
+        canAddStudents: true,
+      };
+
     case 'principal':
       return {
         ...basePermissions,
-        canSubmitStatistics: role === 'principal',
+        canSubmitStatistics: true,
         canSubmitReports: true,
         canSubmitForms: true,
-        canViewAnalytics: role === 'principal',
+        canViewAnalytics: true,
+        canApproveStudents: true,
       };
 
     case 'district_admin':
@@ -60,6 +80,7 @@ export function getRolePermissions(role: UserRole | null): RolePermissions {
         canSendAnnouncements: true,
         canSetDeadlines: true,
         canExportReports: true,
+        canManageSchools: true,
       };
 
     case 'province_admin':
@@ -74,6 +95,7 @@ export function getRolePermissions(role: UserRole | null): RolePermissions {
         canSendAnnouncements: true,
         canSetDeadlines: true,
         canExportReports: true,
+        canConfirmSchools: true,
       };
 
     case 'ministry_admin':
@@ -88,7 +110,6 @@ export function getRolePermissions(role: UserRole | null): RolePermissions {
         canViewAnalytics: true,
         canViewAllSubmissions: true,
         canApproveVerification: true,
-        canManageSchools: true,
         canSendAnnouncements: true,
         canSetDeadlines: true,
         canViewNationalStats: true,

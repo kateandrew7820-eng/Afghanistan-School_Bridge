@@ -1,6 +1,5 @@
-import { useState, useEffect } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { sanitizeError } from '@/lib/sanitizeError';
-import { useAuth } from '@/contexts/AuthContext';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -8,6 +7,7 @@ import { Label } from '@/components/ui/label';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
+import { untypedRpc } from '@/lib/untypedRpc';
 import { Check, X, Loader2, AlertCircle, Mail } from 'lucide-react';
 import { TEMPORARY_TEST_MODE, GLOBAL_CONFIRMER_EMAIL, getApproverLabel, getDashboardRouteForRole, isPendingExpired } from '@/lib/testMode';
 
@@ -37,7 +37,6 @@ export function VerificationPanel({
   filterProvince,
   limit = 10,
 }: VerificationPanelProps) {
-  const { user } = useAuth();
   const { toast } = useToast();
 
   const [pendingUsers, setPendingUsers] = useState<PendingUser[]>([]);
@@ -47,80 +46,46 @@ export function VerificationPanel({
   const [rejectionReasons, setRejectionReasons] = useState<Record<string, string>>({});
   const [rejectionMode, setRejectionMode] = useState<Record<string, boolean>>({});
 
-  useEffect(() => {
-    fetchPendingUsers();
-  }, [filterRole, filterDistrict, filterProvince]);
-
-  const fetchPendingUsers = async () => {
+  const fetchPendingUsers = useCallback(async () => {
     try {
       setLoading(true);
       setError(null);
 
-      let query: any = supabase
-        .from('profiles')
-        .select('id, user_id, full_name, role, school_name, district, province, phone_number, status, created_at')
-        .eq('status', 'pending_verification');
-
-      if (filterRole) {
-        query = query.eq('role', filterRole);
-      }
-      if (filterDistrict) {
-        query = query.eq('district', filterDistrict);
-      }
-      if (filterProvince) {
-        query = query.eq('province', filterProvince);
-      }
-
-      const { data, error: fetchError } = await query
-        .order('created_at', { ascending: true })
-        .limit(limit) as any;
-
+      const { data, error: fetchError } = await untypedRpc('list_pending_profile_reviews');
       if (fetchError) throw fetchError;
 
-      setPendingUsers((data || []) as unknown as PendingUser[]);
+      const reviews = ((data ?? []) as PendingUser[])
+        .filter((pendingUser) => !filterRole || pendingUser.role === filterRole)
+        .filter((pendingUser) => !filterDistrict || pendingUser.district === filterDistrict)
+        .filter((pendingUser) => !filterProvince || pendingUser.province === filterProvince)
+        .slice(0, limit);
+
+      setPendingUsers(reviews);
     } catch (err) {
       const message = sanitizeError(err);
       setError(message);
     } finally {
       setLoading(false);
     }
-  };
+  }, [filterRole, filterDistrict, filterProvince, limit]);
+
+  useEffect(() => {
+    void fetchPendingUsers();
+  }, [fetchPendingUsers]);
 
   /**
    * 🚧 TEMPORARY TEST MODE: Approval by global confirmer
    * In production, this will use the hierarchical approval from verificationHierarchy.ts
    */
-  const handleApprove = async (userId: string, profileId: string) => {
-    if (!user) return;
-
+  const handleApprove = async (userId: string) => {
     setProcessingId(userId);
     try {
       const approvedUser = pendingUsers.find(u => u.user_id === userId);
-      
-      // Update profile status to verified
-      const updateData: any = {
-        status: 'verified',
-        verified_by_user_id: user.id,
-        verified_at: new Date().toISOString(),
-      };
-      
-      const { error: updateError } = await supabase
-        .from('profiles')
-        .update(updateData as any)
-        .eq('id', profileId);
-
-      if (updateError) throw updateError;
-
-      // Update user_roles
-      const roleToSet = approvedUser?.role;
-      if (roleToSet) {
-        const validRoles = ['teacher', 'school', 'principal', 'district_admin', 'province_admin', 'ministry_admin', 'admin'];
-        if (validRoles.includes(roleToSet)) {
-          await supabase
-            .from('user_roles')
-            .upsert({ user_id: userId, role: roleToSet } as any, { onConflict: 'user_id' });
-        }
-      }
+      const { error } = await untypedRpc('admin_update_profile_status', {
+        _target_user_id: userId,
+        _status: 'verified',
+      });
+      if (error) throw error;
 
       // 🚧 TEMPORARY TEST MODE: Send approval email via edge function
       if (approvedUser) {
@@ -152,9 +117,7 @@ export function VerificationPanel({
     }
   };
 
-  const handleReject = async (userId: string, profileId: string) => {
-    if (!user) return;
-
+  const handleReject = async (userId: string) => {
     const reason = rejectionReasons[userId];
     if (!reason?.trim()) {
       toast({ title: 'خطا', description: 'لطفاً دلیل رد را وارد کنید', variant: 'destructive' });
@@ -163,16 +126,11 @@ export function VerificationPanel({
 
     setProcessingId(userId);
     try {
-      const { error } = await supabase
-        .from('profiles')
-        .update({
-          status: 'rejected',
-          verified_by_user_id: user.id,
-          verified_at: new Date().toISOString(),
-          rejection_reason: reason,
-        } as any)
-        .eq('id', profileId);
-
+      const { error } = await untypedRpc('admin_update_profile_status', {
+        _target_user_id: userId,
+        _status: 'rejected',
+        _rejection_reason: reason,
+      });
       if (error) throw error;
 
       toast({ title: 'موفقیت', description: 'درخواست رد شد' });
@@ -309,14 +267,14 @@ export function VerificationPanel({
                 {rejectionMode[pendingUser.user_id] ? (
                   <>
                     <Button variant="ghost" size="sm" onClick={() => setRejectionMode(prev => ({ ...prev, [pendingUser.user_id]: false }))} disabled={processingId === pendingUser.user_id}>لغو</Button>
-                    <Button variant="destructive" size="sm" onClick={() => handleReject(pendingUser.user_id, pendingUser.id)} disabled={processingId === pendingUser.user_id}>
+                    <Button variant="destructive" size="sm" onClick={() => handleReject(pendingUser.user_id)} disabled={processingId === pendingUser.user_id}>
                       {processingId === pendingUser.user_id ? <><Loader2 className="ml-2 h-4 w-4 animate-spin" />پردازش...</> : <><X className="ml-2 h-4 w-4" />رد کردن</>}
                     </Button>
                   </>
                 ) : (
                   <>
                     <Button variant="outline" size="sm" onClick={() => setRejectionMode(prev => ({ ...prev, [pendingUser.user_id]: true }))} disabled={processingId === pendingUser.user_id}>رد کردن</Button>
-                    <Button size="sm" variant="default" onClick={() => handleApprove(pendingUser.user_id, pendingUser.id)} disabled={processingId === pendingUser.user_id}>
+                    <Button size="sm" variant="default" onClick={() => handleApprove(pendingUser.user_id)} disabled={processingId === pendingUser.user_id}>
                       {processingId === pendingUser.user_id ? <><Loader2 className="ml-2 h-4 w-4 animate-spin" />پردازش...</> : <><Check className="ml-2 h-4 w-4" />تأیید کردن</>}
                     </Button>
                   </>

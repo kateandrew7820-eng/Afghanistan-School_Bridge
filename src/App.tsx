@@ -53,6 +53,7 @@ const SchoolDocuments = lazy(() => import("./pages/school/Documents"));
 const SchoolDeadlines = lazy(() => import("./pages/school/Deadlines"));
 const SchoolAcademicInsights = lazy(() => import("./pages/school/AcademicInsights"));
 const SchoolStudentProfile = lazy(() => import("./pages/school/StudentProfile"));
+const SchoolStudents = lazy(() => import("./pages/school/Students"));
 
 // District Pages - Lazy loaded
 const DistrictDashboard = lazy(() => import("./pages/district/Dashboard"));
@@ -234,6 +235,11 @@ function AppRoutes() {
           <SchoolLayout><Suspense fallback={<LoadingFallback />}><SchoolSubmit /></Suspense></SchoolLayout>
         </ProtectedRoute>
       } />
+      <Route path="/school/students" element={
+        <ProtectedRoute allowedTier="school">
+          <SchoolLayout><Suspense fallback={<LoadingFallback />}><SchoolStudents /></Suspense></SchoolLayout>
+        </ProtectedRoute>
+      } />
       <Route path="/school/statistics" element={<Navigate to="/school/submit?tab=statistics" replace />} />
       <Route path="/school/reports" element={<Navigate to="/school/submit?tab=reports" replace />} />
       <Route path="/school/forms" element={<Navigate to="/school/submit?tab=forms" replace />} />
@@ -386,7 +392,7 @@ function AppRoutes() {
       } />
       <Route path="/ministry/schools" element={
         <ProtectedRoute allowedTier="ministry">
-          <MinistryLayout><Suspense fallback={<LoadingFallback />}><ManageSchools /></Suspense></MinistryLayout>
+          <MinistryLayout><Suspense fallback={<LoadingFallback />}><ManageSchools readOnly /></Suspense></MinistryLayout>
         </ProtectedRoute>
       } />
       <Route path="/ministry/export" element={

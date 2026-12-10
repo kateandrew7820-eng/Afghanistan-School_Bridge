@@ -1,10 +1,9 @@
-import { useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { ColumnDef } from '@tanstack/react-table';
-import { supabase } from '@/integrations/supabase/client';
+import { untypedRpc } from '@/lib/untypedRpc';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
 import { sanitizeError } from '@/lib/sanitizeError';
 import { DataTable } from '@/components/DataTable';
@@ -39,35 +38,33 @@ type Profile = {
 export default function MinistryUsers() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
-  const [statusFilter, setStatusFilter] = useState<string>('all');
   const [updatingId, setUpdatingId] = useState<string | null>(null);
 
   const { data: profiles, isLoading } = useQuery({
-    queryKey: ['ministry-profiles'],
+    queryKey: ['ministry-profile-reviews'],
     queryFn: async () => {
-      const { data, error } = await supabase.from('profiles').select('*').order('created_at', { ascending: false });
+      const { data, error } = await untypedRpc('list_pending_profile_reviews');
       if (error) throw error;
-      return data as Profile[];
+      return (data ?? []) as Profile[];
     },
   });
 
-  const filtered = useMemo(() => {
-    return (profiles ?? []).filter(p => statusFilter === 'all' || p.status === statusFilter);
-  }, [profiles, statusFilter]);
-
-  const handleStatusChange = async (userId: string, newStatus: string) => {
+  const handleStatusChange = useCallback(async (userId: string, newStatus: string) => {
     setUpdatingId(userId);
     try {
-      const { error } = await supabase.rpc('admin_update_profile_status', { _target_user_id: userId, _status: newStatus });
+      const { error } = await untypedRpc('admin_update_profile_status', {
+        _target_user_id: userId,
+        _status: newStatus,
+      });
       if (error) throw error;
       toast({ title: 'موفقیت', description: 'وضعیت کاربر به‌روزرسانی شد' });
-      queryClient.invalidateQueries({ queryKey: ['ministry-profiles'] });
+      queryClient.invalidateQueries({ queryKey: ['ministry-profile-reviews'] });
     } catch (err) {
       toast({ title: 'خطا', description: sanitizeError(err), variant: 'destructive' });
     } finally {
       setUpdatingId(null);
     }
-  };
+  }, [queryClient, toast]);
 
   const columns = useMemo<ColumnDef<Profile>[]>(() => [
     {
@@ -97,7 +94,6 @@ export default function MinistryUsers() {
       enableSorting: false,
       enableHiding: false,
       cell: ({ row }) => {
-        if (row.original.status !== 'pending_verification') return null;
         const disabled = updatingId === row.original.user_id;
         return (
           <div className="flex gap-1">
@@ -113,36 +109,25 @@ export default function MinistryUsers() {
         );
       },
     },
-  ], [updatingId]);
+  ], [handleStatusChange, updatingId]);
 
   return (
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-bold flex items-center gap-2">
           <Users className="h-6 w-6" />
-          مدیریت کاربران
+          تأیید مدیران ولایت
         </h1>
-        <p className="text-muted-foreground">تمام حساب‌های کاربری سیستم</p>
+        <p className="text-muted-foreground">فقط درخواست‌های مدیران ولایت که منتظر تأیید وزارت هستند</p>
       </div>
 
       <DataTable
         columns={columns}
-        data={filtered}
+        data={profiles ?? []}
         loading={isLoading}
         searchPlaceholder="جستجوی نام، مکتب، ولسوالی یا ولایت..."
         searchableKeys={['full_name', 'school_name', 'district', 'province']}
         exportFilename="users"
-        toolbarExtra={
-          <Select value={statusFilter} onValueChange={setStatusFilter}>
-            <SelectTrigger className="w-40 h-9"><SelectValue /></SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">همه</SelectItem>
-              <SelectItem value="pending_verification">در انتظار تأیید</SelectItem>
-              <SelectItem value="verified">تأیید شده</SelectItem>
-              <SelectItem value="rejected">رد شده</SelectItem>
-            </SelectContent>
-          </Select>
-        }
       />
     </div>
   );

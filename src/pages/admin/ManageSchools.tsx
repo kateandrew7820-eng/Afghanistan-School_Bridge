@@ -22,10 +22,14 @@ interface SchoolData {
   is_active: boolean;
 }
 
-export default function ManageSchools() {
+interface ManageSchoolsProps {
+  readOnly?: boolean;
+}
+
+export default function ManageSchools({ readOnly = false }: ManageSchoolsProps) {
   const { session, role } = useAuth();
   const { toast } = useToast();
-  const canEditSchools = role === 'admin' || role === 'ministry_admin';
+  const canEditSchools = !readOnly && role === 'district_admin';
   const [schools, setSchools] = useState<SchoolData[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
@@ -214,28 +218,31 @@ export default function ManageSchools() {
         <div>
           <h1 className="text-2xl font-bold flex items-center gap-2">
             <School className="h-6 w-6" />
-            مدیریت مکاتب
+            {readOnly ? 'مکاتب سراسر کشور' : 'مدیریت مکاتب'}
           </h1>
-          <p className="text-muted-foreground">افزودن و مدیریت حسابهای مکتب</p>
+          <p className="text-muted-foreground">
+            {readOnly ? 'نمای کلی مکاتب و وضعیت تأیید آن‌ها' : 'افزودن و مدیریت حسابهای مکتب'}
+          </p>
         </div>
 
-        <Dialog
-          open={isAddDialogOpen}
-          onOpenChange={(open) => {
-            setIsAddDialogOpen(open);
-            if (open) {
-              setNewSchool({ name: '', code: '', province: '', district: '', contact_email: '' });
-              setSelectedProvince('');
-            }
-          }}
-        >
-          <DialogTrigger asChild>
-            <Button>
-              <Plus className="mr-2 h-4 w-4" />
-              افزودن مکتب
-            </Button>
-          </DialogTrigger>
-          <DialogContent>
+        {!readOnly && (
+          <Dialog
+            open={isAddDialogOpen}
+            onOpenChange={(open) => {
+              setIsAddDialogOpen(open);
+              if (open) {
+                setNewSchool({ name: '', code: '', province: '', district: '', contact_email: '' });
+                setSelectedProvince('');
+              }
+            }}
+          >
+            <DialogTrigger asChild>
+              <Button>
+                <Plus className="mr-2 h-4 w-4" />
+                افزودن مکتب
+              </Button>
+            </DialogTrigger>
+            <DialogContent>
             <DialogHeader>
               <DialogTitle>افزودن مکتب جدید</DialogTitle>
               <DialogDescription>ثبت نام یک مکتب جدید در سیستم</DialogDescription>
@@ -317,8 +324,9 @@ export default function ManageSchools() {
                 )}
               </Button>
             </form>
-          </DialogContent>
-        </Dialog>
+            </DialogContent>
+          </Dialog>
+        )}
       </div>
 
       {/* Search */}
@@ -352,7 +360,7 @@ export default function ManageSchools() {
                   <div className="flex min-w-0 items-start gap-2">
                     <CardTitle className="text-lg">{school.name}</CardTitle>
                     <Badge variant={school.is_active ? 'default' : 'secondary'}>
-                      {school.is_active ? 'فعال' : 'غیرفعال'}
+                      {school.is_active ? 'تأیید شده' : 'در انتظار تأیید'}
                     </Badge>
                   </div>
                   {canEditSchools && (

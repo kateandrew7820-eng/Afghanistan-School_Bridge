@@ -10,7 +10,8 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { useToast } from '@/hooks/use-toast';
 import sanitizeError from '@/lib/sanitizeError';
 import { EmptyState } from '@/components/EmptyState';
-import { School, Search, CheckCircle2, XCircle } from 'lucide-react';
+import { School, Search, CheckCircle2 } from 'lucide-react';
+import { untypedRpc } from '@/lib/untypedRpc';
 
 export default function ProvinceSchools() {
   const { profile } = useAuth();
@@ -32,16 +33,16 @@ export default function ProvinceSchools() {
     enabled: !!profile?.province,
   });
 
-  const toggle = useMutation({
-    mutationFn: async ({ id, active }: { id: string; active: boolean }) => {
-      const { error } = await supabase.from('schools').update({ is_active: active }).eq('id', id);
+  const confirm = useMutation({
+    mutationFn: async (id: string) => {
+      const { error } = await untypedRpc('confirm_school', { _school_id: id });
       if (error) throw error;
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['province-schools'] });
-      toast({ title: 'به‌روزرسانی شد' });
+      toast({ title: 'مکتب تأیید شد', description: 'مکتب اکنون در سراسر سیستم قابل دسترسی است.' });
     },
-    onError: (e: any) => toast({ title: 'خطا', description: sanitizeError(e?.message), variant: 'destructive' }),
+    onError: (error: unknown) => toast({ title: 'خطا', description: sanitizeError(error), variant: 'destructive' }),
   });
 
   const filtered = (schools ?? []).filter(s =>
@@ -75,21 +76,17 @@ export default function ProvinceSchools() {
                 <CardTitle className="text-sm flex items-center justify-between">
                   <span>{s.name}</span>
                   <Badge variant={s.is_active ? 'default' : 'secondary'} className="text-xs">
-                    {s.is_active ? 'تأیید شده' : 'غیرفعال'}
+                    {s.is_active ? 'تأیید شده' : 'در انتظار تأیید'}
                   </Badge>
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-2 text-xs text-muted-foreground">
                 <div>{s.district}</div>
                 <div className="flex gap-2">
-                  {s.is_active ? (
-                    <Button size="sm" variant="outline" className="text-destructive border-destructive/20"
-                      onClick={() => toggle.mutate({ id: s.id, active: false })}>
-                      <XCircle className="h-3.5 w-3.5 ml-1" />غیرفعال‌سازی
-                    </Button>
-                  ) : (
+                  {!s.is_active && (
                     <Button size="sm" variant="outline" className="text-success border-success/20"
-                      onClick={() => toggle.mutate({ id: s.id, active: true })}>
+                      onClick={() => confirm.mutate(s.id)}
+                      disabled={confirm.isPending}>
                       <CheckCircle2 className="h-3.5 w-3.5 ml-1" />تأیید
                     </Button>
                   )}

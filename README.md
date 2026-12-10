@@ -106,3 +106,11 @@ Reviewed the burger menus for Ministry, Province, District, School, and Admin ro
 - **Ministry:** Removed the duplicate “تمام مکاتب” link from Insights (it remains under Management), moved the regions page into Insights and relabeled it “ولسوالی‌ها”, and consolidated the announcements/opportunities navigation to the Announcements page by removing the separate Deadlines menu entry. The deadlines route remains unchanged.
 - **School:** Moved Academic Insights from “کار من” into its own “بینش‌ها” section.
 - **Province, District, Admin:** No duplicate or misplaced menu entries matching these issues were found; unchanged.
+
+## Role creation and confirmation hierarchy
+
+- District administrators create pending schools; province administrators confirm them.
+- Teachers create pending students; school principals confirm them.
+- Each account is confirmed only by the next higher role: teacher by principal, principal by district, district by province, and province by ministry.
+- Ministry accounts only review province-administrator requests. They cannot create or edit schools or students.
+- The `20261210190000_hierarchical_creation_and_confirmation.sql` migration adds the protected database functions and RLS policies for these rules. Apply it to the linked database before deploying the matching client.

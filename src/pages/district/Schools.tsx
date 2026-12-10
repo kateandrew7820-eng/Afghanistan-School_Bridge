@@ -49,17 +49,21 @@ export default function DistrictSchools() {
         district: profile?.district || null,
         contact_email: school.contact_email || null,
         contact_phone: school.contact_phone || null,
+        is_active: false,
       });
       if (error) throw error;
     },
     onSuccess: () => {
-      toast({ title: 'مکتب افزوده شد', description: `${newSchool.name} با موفقیت ثبت شد.` });
+      toast({
+        title: 'مکتب برای تأیید ثبت شد',
+        description: `${newSchool.name} پس از تأیید ریاست معارف ولایت در سراسر سیستم قابل دسترسی خواهد بود.`,
+      });
       setIsAddDialogOpen(false);
       setNewSchool({ name: '', code: '', contact_email: '', contact_phone: '' });
       queryClient.invalidateQueries({ queryKey: ['district-schools'] });
     },
-    onError: (error: any) => {
-      toast({ title: 'خطا در افزودن مکتب', description: sanitizeError(error?.message), variant: 'destructive' });
+    onError: (error: unknown) => {
+      toast({ title: 'خطا در افزودن مکتب', description: sanitizeError(error), variant: 'destructive' });
     },
   });
 
@@ -73,7 +77,7 @@ export default function DistrictSchools() {
       header: 'وضعیت',
       cell: ({ row }) => (
         <Badge variant={row.original.is_active ? 'default' : 'secondary'} className="text-xs">
-          {row.original.is_active ? 'فعال' : 'غیرفعال'}
+          {row.original.is_active ? 'تأیید شده' : 'در انتظار تأیید'}
         </Badge>
       ),
     },
@@ -92,7 +96,7 @@ export default function DistrictSchools() {
             <School className="h-6 w-6" />
             مکاتب ولسوالی
           </h1>
-          <p className="text-muted-foreground">مدیریت مکاتب ولسوالی {profile?.district}</p>
+          <p className="text-muted-foreground">ثبت مکاتب جدید ولسوالی {profile?.district} برای تأیید ولایت</p>
         </div>
 
         <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}>
@@ -102,7 +106,9 @@ export default function DistrictSchools() {
           <DialogContent>
             <DialogHeader>
               <DialogTitle>افزودن مکتب جدید</DialogTitle>
-              <DialogDescription>مکتب جدید در ولسوالی {profile?.district} ثبت شود</DialogDescription>
+              <DialogDescription>
+                مکتب جدید تا تأیید ریاست معارف ولایت به‌عنوان در انتظار نمایش داده می‌شود.
+              </DialogDescription>
             </DialogHeader>
             <form onSubmit={handleSubmit} className="space-y-4">
               <div className="space-y-2">
