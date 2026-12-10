@@ -5,6 +5,8 @@ import { useConfirmation } from '@/contexts/ConfirmationContext';
 import { useTheme } from 'next-themes';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
+import { NotificationBell } from '@/components/NotificationBell';
+import { ThemeToggle } from '@/components/ThemeToggle';
 import {
   ArrowRight,
   Mail,
@@ -403,21 +405,6 @@ export default function ProfilePage() {
             })}
           </div>
 
-          {/* Logout */}
-          <Button
-            onClick={requestLogout}
-            disabled={isLoggingOut}
-            variant="outline"
-            className="w-full gap-2 border-destructive/40 text-destructive hover:bg-destructive/10"
-          >
-            {isLoggingOut ? (
-              <Loader2 className="h-4 w-4 animate-spin" />
-            ) : (
-              <LogOut className="h-4 w-4" />
-            )}
-
-            {isLoggingOut ? 'در حال خروج...' : 'خروج از سیستم'}
-          </Button>
         </div>
 
         {/* Main Content */}
@@ -715,7 +702,39 @@ export default function ProfilePage() {
         </div>
 
         {/* Right Sidebar - Quick Access */}
-        <div className="min-w-0 lg:col-span-1">
+        <div className="min-w-0 space-y-5 lg:col-span-1 lg:space-y-6">
+          <Card className="overflow-hidden rounded-2xl border-border bg-card text-card-foreground shadow-sm">
+            <CardHeader className="border-b border-border">
+              <h3 className="flex items-center gap-2 text-sm font-semibold text-card-foreground">
+                <Settings className="h-4 w-4 text-primary" />
+                کنترل‌های حساب
+              </h3>
+            </CardHeader>
+            <CardContent className="space-y-2 p-4">
+              <div className="flex items-center justify-between rounded-lg px-3 py-2 text-sm text-muted-foreground hover:bg-muted">
+                <span>اعلان‌ها</span>
+                <NotificationBell className="h-9 w-9 text-muted-foreground" align="end" />
+              </div>
+              <div className="flex items-center justify-between rounded-lg px-3 py-2 text-sm text-muted-foreground hover:bg-muted">
+                <span>تم نمایشی</span>
+                <ThemeToggle className="h-9 w-9 text-muted-foreground" />
+              </div>
+              <Button
+                onClick={requestLogout}
+                disabled={isLoggingOut}
+                variant="ghost"
+                className="w-full justify-between gap-2 px-3 text-destructive hover:bg-destructive/10 hover:text-destructive"
+              >
+                <span>{isLoggingOut ? 'در حال خروج...' : 'خروج از سیستم'}</span>
+                {isLoggingOut ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <LogOut className="h-4 w-4" />
+                )}
+              </Button>
+            </CardContent>
+          </Card>
+
           <Card className="overflow-hidden rounded-2xl border-border bg-card text-card-foreground shadow-sm">
             <CardHeader className="border-b border-border">
               <h3 className="flex items-center gap-2 text-sm font-semibold text-card-foreground">

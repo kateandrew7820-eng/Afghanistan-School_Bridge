@@ -221,25 +221,31 @@ export default function RoleLayout({
             </>
           )}
           {desktopNavigation === 'topbar' && (
-            <>
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={() => navigate('/profile')}
-                className="hidden lg:flex h-9 w-9 text-muted-foreground"
-                aria-label="نمایه کاربر"
-              >
-                <User className="h-4 w-4" />
-              </Button>
-              <ThemeToggle className="hidden lg:flex h-9 w-9 text-muted-foreground" />
-            </>
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => navigate('/profile')}
+              className="hidden lg:flex h-9 w-9 text-muted-foreground"
+              aria-label="حساب کاربری"
+            >
+              <User className="h-4 w-4" />
+            </Button>
           )}
-          <NotificationBell className="h-9 w-9 text-muted-foreground" align="end" />
+          <NotificationBell
+            className={cn(
+              'h-9 w-9 text-muted-foreground',
+              desktopNavigation === 'topbar' && 'lg:hidden'
+            )}
+            align="end"
+          />
           <Button
             variant="ghost"
             size="icon"
             onClick={() => setConfirmSignOut(true)}
-            className="h-10 w-10 text-muted-foreground"
+            className={cn(
+              'h-10 w-10 text-muted-foreground',
+              desktopNavigation === 'topbar' && 'lg:hidden'
+            )}
             aria-label="خروج از سیستم"
           >
             <LogOut className="h-4 w-4" />
