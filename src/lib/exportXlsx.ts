@@ -1,6 +1,5 @@
-import ExcelJS from 'exceljs';
-
 export async function exportToXlsx(filename: string, sheets: Record<string, Array<Record<string, any>>>) {
+  const { default: ExcelJS } = await import('exceljs');
   const wb = new ExcelJS.Workbook();
   Object.entries(sheets).forEach(([name, rows]) => {
     const ws = wb.addWorksheet(name.slice(0, 31));
