@@ -22,8 +22,8 @@ export default defineConfig(({ mode }) => ({
       manifest: false,
       filename: "sw.js",
       workbox: {
-        globPatterns: ["**/*.{js,css,html,svg,ico,woff2}"],
-        globIgnores: ["**/xlsx*", "**/exceljs*", "**/*Chart*", "**/Analytics*", "**/Export*"],
+        globPatterns: ["**/*.{js,css,html,svg,ico,woff2,png,jpg,jpeg,webp}"],
+        globIgnores: ["**/xlsx*", "**/exceljs*"],
         maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
         cleanupOutdatedCaches: true,
         clientsClaim: true,
@@ -35,6 +35,14 @@ export default defineConfig(({ mode }) => ({
             urlPattern: ({ request, url }) => request.mode === "navigate" && !/^\/(~oauth|auth\/callback)/.test(url.pathname),
             handler: "NetworkFirst",
             options: { cacheName: "sb-pages", networkTimeoutSeconds: 3 },
+          },
+          {
+            urlPattern: ({ url, sameOrigin }) => sameOrigin && /\.(?:js|css|woff2?)$/i.test(url.pathname),
+            handler: "StaleWhileRevalidate",
+            options: {
+              cacheName: "sb-app-assets",
+              expiration: { maxEntries: 120, maxAgeSeconds: 30 * 86400 },
+            },
           },
           {
             urlPattern: /^https:\/\/fonts\.(googleapis|gstatic)\.com\/.*/,

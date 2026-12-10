@@ -95,7 +95,7 @@ const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
       staleTime: 5 * 60 * 1000, // 5 minutes - data is fresh for 5 mins
-      gcTime: 10 * 60 * 1000, // 10 minutes - keep unused data for 10 mins
+      gcTime: 30 * 60 * 1000, // Keep navigated data in memory for 30 minutes
       retry: 1, // Retry failed queries once
       refetchOnWindowFocus: false, // Don't refetch when user refocuses window
       refetchOnReconnect: true, // Do refetch when network reconnects

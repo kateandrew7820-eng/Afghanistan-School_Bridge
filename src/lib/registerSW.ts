@@ -41,18 +41,27 @@ export function registerServiceWorker(): void {
     return;
   }
 
-  window.addEventListener('load', () => {
-    void (async () => {
-      // Retire the old hand-written worker before registering the new one.
-      const registrations = await navigator.serviceWorker.getRegistrations();
-      await Promise.all(registrations
-        .filter((r) => (r.active?.scriptURL || '').includes('/service-worker.js'))
-        .map((r) => r.unregister()));
-      await navigator.serviceWorker.register('/sw.js', { scope: '/' });
-      const { requestPersistentStorage } = await import('./offlineStore');
-      await requestPersistentStorage();
-    })().catch((error: unknown) => {
-      console.error('Service worker registration failed:', error);
+  const hadController = Boolean(navigator.serviceWorker.controller);
+  let reloadingForUpdate = false;
+
+  if (hadController) {
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (reloadingForUpdate) return;
+      reloadingForUpdate = true;
+      window.location.reload();
     });
-  }, { once: true });
+  }
+
+  void (async () => {
+    // Retire the old hand-written worker before registering the new one.
+    const registrations = await navigator.serviceWorker.getRegistrations();
+    await Promise.all(registrations
+      .filter((r) => (r.active?.scriptURL || '').includes('/service-worker.js'))
+      .map((r) => r.unregister()));
+    await navigator.serviceWorker.register('/sw.js', { scope: '/' });
+    const { requestPersistentStorage } = await import('./offlineStore');
+    await requestPersistentStorage();
+  })().catch((error: unknown) => {
+    console.error('Service worker registration failed:', error);
+  });
 }
