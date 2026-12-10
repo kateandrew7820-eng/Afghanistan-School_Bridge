@@ -24,7 +24,7 @@ interface SchoolRow {
   code: string | null;
   province: string | null;
   district: string | null;
-  is_active: boolean;
+  is_active: boolean | null;
 }
 
 interface DistrictInfo extends DistrictRow {
@@ -37,6 +37,14 @@ interface ProvinceInfo extends ProvinceRow {
   schoolCount: number;
 }
 
+const FALLBACK_PROVINCES: ProvinceRow[] = [
+  'کابل', 'هرات', 'بلخ', 'قندهار', 'ننگرهار', 'بدخشان', 'غزنی', 'پکتیا',
+  'بامیان', 'فاریاب', 'جوزجان', 'کندز', 'تخار', 'بغلان', 'سمنگان', 'سرپل',
+  'دایکندی', 'غور', 'نورستان', 'بادغیس', 'هلمند', 'زابل', 'ارزگان', 'فراه',
+  'نیمروز', 'پکتیکا', 'خوست', 'لغمان', 'کاپیسا', 'پروان', 'وردک', 'لوگر',
+  'پنجشیر', 'کنر',
+].map((name) => ({ id: `fallback-${name}`, name }));
+
 export default function MinistryProvinces() {
   const [search, setSearch] = useState('');
   const [openProvinceId, setOpenProvinceId] = useState<string | null>(null);
@@ -45,19 +53,50 @@ export default function MinistryProvinces() {
   const { data, isLoading, isError } = useQuery({
     queryKey: ['ministry-province-hierarchy'],
     queryFn: async () => {
-      const [provinceResult, districtResult, schoolResult] = await Promise.all([
+      const [schoolResult, provinceResult, districtResult] = await Promise.allSettled([
+        supabase.from('schools').select('id,name,code,province,district,is_active').order('name'),
         supabase.from('provinces').select('id,name').order('name'),
         supabase.from('districts').select('id,name,province_id').order('name'),
-        supabase.from('schools').select('id,name,code,province,district,is_active').order('name'),
       ]);
 
-      if (provinceResult.error) throw provinceResult.error;
-      if (districtResult.error) throw districtResult.error;
-      if (schoolResult.error) throw schoolResult.error;
+      if (schoolResult.status === 'rejected') throw schoolResult.reason;
+      if (schoolResult.value.error) throw schoolResult.value.error;
 
-      const provinces = (provinceResult.data ?? []) as ProvinceRow[];
-      const districts = (districtResult.data ?? []) as DistrictRow[];
-      const schools = (schoolResult.data ?? []) as SchoolRow[];
+      const schools = (schoolResult.value.data ?? []) as SchoolRow[];
+
+      if (provinceResult.status === 'rejected') {
+        console.warn('[MinistryProvinces] Province metadata unavailable; using the national province list.', provinceResult.reason);
+      } else if (provinceResult.value.error) {
+        console.warn('[MinistryProvinces] Province metadata unavailable; using the national province list.', provinceResult.value.error);
+      }
+      if (districtResult.status === 'rejected') {
+        console.warn('[MinistryProvinces] District metadata unavailable; deriving districts from school records.', districtResult.reason);
+      } else if (districtResult.value.error) {
+        console.warn('[MinistryProvinces] District metadata unavailable; deriving districts from school records.', districtResult.value.error);
+      }
+
+      const masterProvinces = provinceResult.status === 'fulfilled'
+        ? (provinceResult.value.data ?? []) as ProvinceRow[]
+        : [];
+      const provinces = masterProvinces.length > 0 ? masterProvinces : FALLBACK_PROVINCES;
+      const masterDistricts = districtResult.status === 'fulfilled'
+        ? (districtResult.value.data ?? []) as DistrictRow[]
+        : [];
+
+      const districts = masterProvinces.length > 0 && masterDistricts.length > 0
+        ? masterDistricts
+        : provinces.flatMap((province) => {
+          const districtNames = [...new Set(
+            schools
+              .filter((school) => school.province === province.name && school.district)
+              .map((school) => school.district as string)
+          )];
+          return districtNames.map((name) => ({
+            id: `derived-${province.id}-${name}`,
+            name,
+            province_id: province.id,
+          }));
+        });
 
       const provinceNames = new Map(provinces.map((province) => [province.id, province.name]));
       const districtsByProvince = new Map<string, DistrictInfo[]>();
@@ -96,7 +135,9 @@ export default function MinistryProvinces() {
         };
       });
 
-      return provinceInfo;
+      return provinceInfo.sort((a, b) =>
+        b.schoolCount - a.schoolCount || a.name.localeCompare(b.name, 'fa')
+      );
     },
     staleTime: 5 * 60_000,
   });
