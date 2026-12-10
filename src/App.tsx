@@ -8,7 +8,7 @@ import { AuthProvider, useAuth } from "@/contexts/AuthContext";
 import { LocalizationProvider } from "@/contexts/LocalizationContext";
 import { ConfirmationProvider } from "@/contexts/ConfirmationContext";
 import { SmartConfirmationDialog } from "@/components/SmartConfirmationDialog";
-import { getRoleTier } from "@/lib/supabase";
+import { getRoleTier, type UserRole } from "@/lib/supabase";
 import { useVerification } from "@/hooks/useVerification";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { OfflineStatus } from "@/components/OfflineStatus";
@@ -115,7 +115,7 @@ type AllowedTier = 'school' | 'district' | 'province' | 'ministry';
 function ProtectedRoute({ children, allowedTier }: { children: React.ReactNode; allowedTier: AllowedTier }) {
   const { user, role, profile, loading, roleTier, isDemoMode, profileLoading } = useAuth();
   const verification = useVerification();
-  const resolvedRole = role ?? (profile?.role as any) ?? null;
+  const resolvedRole: UserRole | null = role ?? (profile?.role as UserRole | null) ?? null;
   const resolvedRoleTier = roleTier ?? (resolvedRole ? getRoleTier(resolvedRole) : null);
 
   // Show spinner while auth OR profile is loading
@@ -205,10 +205,10 @@ function AppRoutes() {
       <Route path="/owner-access" element={<Suspense fallback={<LoadingFallback />}><OwnerAccessPage /></Suspense>} />
       <Route path="/profile" element={<Suspense fallback={<LoadingFallback />}><ProfilePage /></Suspense>} />
 
-      {/* Chat — shared across all roles */}
+      {/* Chat — shared across all roles, nested in the role's persistent navigation */}
       <Route path="/chat" element={
         <Suspense fallback={<LoadingFallback />}>
-          {user ? <ChatPage /> : <Navigate to="/login" replace />}
+          {user ? <ChatRoute /> : <Navigate to="/login" replace />}
         </Suspense>
       } />
 
@@ -408,6 +408,27 @@ function AppRoutes() {
     </Routes>
   );
 }
+
+function ChatRoute() {
+  const { roleTier, profileLoading } = useAuth();
+
+  if (profileLoading) return <LoadingFallback />;
+
+  const chat = <ChatPage />;
+  switch (roleTier) {
+    case 'school':
+      return <SchoolLayout fullBleed>{chat}</SchoolLayout>;
+    case 'district':
+      return <DistrictLayout fullBleed>{chat}</DistrictLayout>;
+    case 'province':
+      return <ProvinceLayout fullBleed>{chat}</ProvinceLayout>;
+    case 'ministry':
+      return <MinistryLayout fullBleed>{chat}</MinistryLayout>;
+    default:
+      return <Navigate to="/login" replace />;
+  }
+}
+
 const App = () => (
   <ErrorBoundary>
     <ThemeProvider>

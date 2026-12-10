@@ -8,9 +8,12 @@ import {
 } from 'lucide-react';
 
 
-interface Props { children: ReactNode; }
+interface Props {
+  children: ReactNode;
+  fullBleed?: boolean;
+}
 
-export default function MinistryLayout({ children }: Props) {
+export default function MinistryLayout({ children, fullBleed = false }: Props) {
   const { t } = useTranslation();
   const openCommand = () => window.dispatchEvent(new Event('open-command-palette'));
 
@@ -56,6 +59,7 @@ export default function MinistryLayout({ children }: Props) {
         groups={groups}
         onOpenCommand={openCommand}
         desktopNavigation="topbar"
+        fullBleed={fullBleed}
       >
         {children}
       </RoleLayout>

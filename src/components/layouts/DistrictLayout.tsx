@@ -9,9 +9,12 @@ import {
 } from 'lucide-react';
 
 
-interface Props { children: ReactNode; }
+interface Props {
+  children: ReactNode;
+  fullBleed?: boolean;
+}
 
-export default function DistrictLayout({ children }: Props) {
+export default function DistrictLayout({ children, fullBleed = false }: Props) {
   const { t } = useTranslation();
   const { profile } = useAuth();
   const openCommand = () => window.dispatchEvent(new Event('open-command-palette'));
@@ -54,6 +57,8 @@ export default function DistrictLayout({ children }: Props) {
         scopeChip={<ScopeChip levels={[profile?.province, profile?.district]} />}
         groups={groups}
         onOpenCommand={openCommand}
+        desktopNavigation="topbar"
+        fullBleed={fullBleed}
       >
         {children}
       </RoleLayout>

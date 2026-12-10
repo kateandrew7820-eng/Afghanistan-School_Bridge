@@ -39,6 +39,7 @@ interface RoleLayoutProps {
   navAriaLabel: string;
   onOpenCommand?: () => void;
   desktopNavigation?: 'sidebar' | 'topbar';
+  fullBleed?: boolean;
 }
 
 /**
@@ -47,7 +48,7 @@ interface RoleLayoutProps {
  */
 export default function RoleLayout({
   children, brand, groups, scopeChip, homeHref, navAriaLabel, onOpenCommand,
-  desktopNavigation = 'sidebar',
+  desktopNavigation = 'sidebar', fullBleed = false,
 }: RoleLayoutProps) {
   const { profile, signOut, isDemoMode, exitDemoMode } = useAuth();
   const location = useLocation();
@@ -402,7 +403,15 @@ export default function RoleLayout({
             </Button>
           </div>
         )}
-        <div key={location.pathname} className="page-enter p-4 sm:p-6 lg:p-8 max-w-[1400px] mx-auto">
+        <div
+          key={location.pathname}
+          className={cn(
+            'page-enter',
+            fullBleed
+              ? 'h-[calc(100vh-4rem)]'
+              : 'p-4 sm:p-6 lg:p-8 max-w-[1400px] mx-auto'
+          )}
+        >
           <ErrorBoundary>{children}</ErrorBoundary>
         </div>
       </main>

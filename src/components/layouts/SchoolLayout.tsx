@@ -14,9 +14,12 @@ import { ChartBar } from 'lucide-react';
 
 
 
-interface SchoolLayoutProps { children: ReactNode; }
+interface SchoolLayoutProps {
+  children: ReactNode;
+  fullBleed?: boolean;
+}
 
-export default function SchoolLayout({ children }: SchoolLayoutProps) {
+export default function SchoolLayout({ children, fullBleed = false }: SchoolLayoutProps) {
   const { t } = useTranslation();
   const { profile } = useAuth();
   const location = useLocation();
@@ -69,6 +72,8 @@ export default function SchoolLayout({ children }: SchoolLayoutProps) {
         scopeChip={<ScopeChip levels={[profile?.province, profile?.district]} />}
         groups={groups}
         onOpenCommand={openCommand}
+        desktopNavigation="topbar"
+        fullBleed={fullBleed}
       >
         {children}
       </RoleLayout>

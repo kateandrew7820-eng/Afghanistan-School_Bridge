@@ -1,11 +1,8 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { useSearchParams } from 'react-router-dom';
-import { ArrowRight, MessageSquare } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import { MessageSquare } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
-import { Button } from '@/components/ui/button';
-import { DASHBOARD_ROUTE_BY_ROLE } from '@/lib/approverRouting';
 import { useConversations } from '@/hooks/useConversations';
 import { useMessages } from '@/hooks/useMessages';
 import { useChatPresence } from '@/hooks/useChatPresence';
@@ -18,8 +15,7 @@ import { NewConversationModal } from '@/components/chat/NewConversationModal';
 import { cn } from '@/lib/utils';
 
 export default function Chat() {
-  const { user, role } = useAuth();
-  const navigate = useNavigate();
+  const { user } = useAuth();
   const { conversations, loading, reload, hasMore: hasMoreConversations, loadMore } = useConversations();
   const [searchParams, setSearchParams] = useSearchParams();
   const activeId = searchParams.get('c');
@@ -30,17 +26,16 @@ export default function Chat() {
   const { messages, hasMore, loadOlder, sendMessage, markRead, retryMessage } = useMessages(activeId);
   const { onlineUserIds, typingUserIds, broadcastTyping } = useChatPresence(activeId);
 
-  const setActive = (id: string | null) => {
+  const setActive = useCallback((id: string | null) => {
     if (id) setSearchParams({ c: id });
     else setSearchParams({});
-  };
+  }, [setSearchParams]);
 
   useEffect(() => {
     if (!activeId && conversations.length > 0 && typeof window !== 'undefined' && window.innerWidth >= 1024) {
       setActive(conversations[0].id);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [conversations, activeId]);
+  }, [conversations, activeId, setActive]);
 
   useEffect(() => {
     const onAccessRevoked = (event: Event) => {
@@ -49,26 +44,15 @@ export default function Chat() {
     };
     window.addEventListener('schoolbridge-chat-access-revoked', onAccessRevoked);
     return () => window.removeEventListener('schoolbridge-chat-access-revoked', onAccessRevoked);
-  }, [activeId]);
+  }, [activeId, setActive]);
 
   if (!user) return null;
 
   return (
-    <div className="fixed inset-0 flex flex-col bg-background" dir="rtl">
+    <div className="h-full pb-16 lg:pb-0 flex flex-col bg-background" dir="rtl">
       <Helmet>
         <title>گفتگو | پل آموزش افغانستان</title>
       </Helmet>
-      <header className="h-12 shrink-0 border-b border-border bg-card px-3 flex items-center">
-        <Button
-          variant="ghost"
-          size="sm"
-          className="gap-2"
-          onClick={() => navigate(DASHBOARD_ROUTE_BY_ROLE[role ?? ''] ?? '/school')}
-        >
-          <ArrowRight className="h-4 w-4" />
-          بازگشت به صفحهٔ اصلی
-        </Button>
-      </header>
       <div className="flex flex-1 min-h-0">
         {/* Conversation list (right in RTL) — ordered last so it visually sits at the right */}
         <div
