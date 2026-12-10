@@ -103,14 +103,14 @@ export default function RoleLayout({
       <header
         className={cn(
           'fixed top-0 right-0 left-0 h-16 bg-card border-b border-border z-40 flex items-center justify-between px-3 sm:px-6',
-          desktopNavigation === 'sidebar' && 'lg:right-64'
+          desktopNavigation === 'sidebar' && 'md:right-64'
         )}
         role="banner"
       >
         <div className="flex items-center gap-2 min-w-0 flex-1">
           <Button
             variant="ghost" size="icon"
-            className="lg:hidden h-10 w-10 shrink-0"
+            className="md:hidden h-10 w-10 shrink-0"
             onClick={() => setOpen((v) => !v)}
             aria-label={open ? 'بستن منو' : 'باز کردن منو'}
             aria-expanded={open}
@@ -120,7 +120,7 @@ export default function RoleLayout({
           </Button>
 
           {desktopNavigation === 'topbar' && (
-            <div className="hidden lg:flex items-center gap-3 min-w-0">
+            <div className="hidden md:flex items-center gap-3 min-w-0">
               <div className="h-9 w-9 rounded-lg bg-primary/10 flex items-center justify-center shrink-0">
                 <Brand className="h-5 w-5 text-primary" />
               </div>
@@ -132,12 +132,12 @@ export default function RoleLayout({
           )}
 
           {location.pathname !== homeHref && (
-            <div className="lg:hidden">
+            <div className="md:hidden">
               <NavigationBackButton fallback={homeHref} />
             </div>
           )}
 
-          <div className="min-w-0 flex items-center gap-2 lg:hidden">
+          <div className="min-w-0 flex items-center gap-2 md:hidden">
             <h1 className="font-heading font-semibold text-sm sm:text-base truncate">
               {currentItem?.label ?? 'داشبورد'}
             </h1>
@@ -146,7 +146,7 @@ export default function RoleLayout({
         </div>
 
         {desktopNavigation === 'topbar' && (
-          <nav className="hidden lg:flex items-center gap-1 mx-6" role="navigation" aria-label={navAriaLabel}>
+          <nav className="hidden md:flex items-center gap-1 mx-6" role="navigation" aria-label={navAriaLabel}>
             {groups.map((group) => {
               const groupActive = activeGroup?.label === group.label;
               return (
@@ -226,7 +226,7 @@ export default function RoleLayout({
               variant="ghost"
               size="icon"
               onClick={() => navigate('/profile')}
-              className="hidden lg:flex h-9 w-9 text-muted-foreground"
+              className="hidden md:flex h-9 w-9 text-muted-foreground"
               aria-label="حساب کاربری"
             >
               <User className="h-4 w-4" />
@@ -235,7 +235,7 @@ export default function RoleLayout({
           <NotificationBell
             className={cn(
               'h-9 w-9 text-muted-foreground',
-              desktopNavigation === 'topbar' && 'lg:hidden'
+              desktopNavigation === 'topbar' && 'md:hidden'
             )}
             align="end"
           />
@@ -245,7 +245,7 @@ export default function RoleLayout({
             onClick={() => setConfirmSignOut(true)}
             className={cn(
               'h-10 w-10 text-muted-foreground',
-              desktopNavigation === 'topbar' && 'lg:hidden'
+              desktopNavigation === 'topbar' && 'md:hidden'
             )}
             aria-label="خروج از سیستم"
           >
@@ -257,7 +257,7 @@ export default function RoleLayout({
       {/* Mobile overlay */}
       {open && (
         <div
-          className="lg:hidden fixed inset-0 z-40 bg-foreground/30"
+          className="md:hidden fixed inset-0 z-40 bg-foreground/30"
           onClick={() => setOpen(false)}
           role="presentation"
         />
@@ -269,8 +269,8 @@ export default function RoleLayout({
         className={cn(
           'fixed top-0 right-0 h-full w-64 bg-sidebar-background border-l border-sidebar-border z-50',
           desktopNavigation === 'sidebar'
-            ? 'lg:visible lg:translate-x-0'
-            : 'lg:hidden',
+            ? 'md:visible md:translate-x-0'
+            : 'md:hidden',
           open ? 'visible translate-x-0' : 'invisible translate-x-full'
         )}
       >
@@ -280,7 +280,7 @@ export default function RoleLayout({
             <div className="h-9 w-9 rounded-lg bg-primary/10 flex items-center justify-center shrink-0">
               <Brand className="h-5 w-5 text-primary" />
             </div>
-            <Button variant="ghost" size="icon-sm" className="lg:hidden shrink-0" aria-label="بستن منو" onClick={() => setOpen(false)}><X /></Button>
+            <Button variant="ghost" size="icon-sm" className="md:hidden shrink-0" aria-label="بستن منو" onClick={() => setOpen(false)}><X /></Button>
             <div className="min-w-0">
               <p className="font-heading font-bold text-sm leading-tight truncate">{brand.title}</p>
               <p className="text-[11px] text-muted-foreground truncate">{brand.subtitle}</p>
@@ -391,7 +391,7 @@ export default function RoleLayout({
       <main
         className={cn(
           'role-content pt-16 min-h-screen',
-          desktopNavigation === 'sidebar' && 'lg:mr-64'
+          desktopNavigation === 'sidebar' && 'md:mr-64'
         )}
         role="main"
       >
@@ -415,7 +415,7 @@ export default function RoleLayout({
           <ErrorBoundary>{children}</ErrorBoundary>
         </div>
       </main>
-      <nav aria-label="دسترسی سریع" className="mobile-dock fixed bottom-0 inset-x-0 z-30 flex items-stretch justify-around gap-1 border-t border-border bg-card px-2 pt-2 lg:hidden">
+      <nav aria-label="دسترسی سریع" className="mobile-dock fixed bottom-0 inset-x-0 z-30 flex items-stretch justify-around gap-1 border-t border-border bg-card px-2 pt-2 md:hidden">
         {dockItems.map((item) => {
           const active = location.pathname === item.href || (item.href !== homeHref && location.pathname.startsWith(item.href + '/'));
           return <Button key={item.href} asChild variant="ghost" className={cn('h-14 min-w-0 flex-1 flex-col gap-1 px-1 text-[11px]', active ? 'bg-primary/10 text-primary' : 'text-muted-foreground')}>

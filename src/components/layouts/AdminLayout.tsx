@@ -39,6 +39,7 @@ export default function AdminLayout({ children }: Props) {
         brand={{ icon: Shield, title: 'مدیر سیستم', subtitle: t('roles.admin') }}
         groups={groups}
         onOpenCommand={openCommand}
+        desktopNavigation="topbar"
       >
         {children}
       </RoleLayout>
