@@ -4,34 +4,34 @@
 
 @layer base {
   :root {
-    --background: 200 20% 97%;
+    --background: 40 30% 97%;
     --foreground: 200 24% 14%;
-    --card: 0 0% 100%;
+    --card: 40 40% 99.5%;
     --card-foreground: 200 24% 14%;
-    --popover: 0 0% 100%;
+    --popover: 40 40% 99.5%;
     --popover-foreground: 200 24% 14%;
     --primary: 174 80% 27%;
     --primary-foreground: 0 0% 100%;
     --primary-glow: 188 80% 38%;
-    --secondary: 174 22% 93%;
+    --secondary: 168 26% 92%;
     --secondary-foreground: 174 50% 22%;
-    --muted: 200 16% 94%;
-    --muted-foreground: 200 12% 40%;
+    --muted: 38 24% 93%;
+    --muted-foreground: 200 10% 38%;
     --accent: 152 56% 31%;
     --accent-foreground: 0 0% 100%;
     --destructive: 0 67% 45%;
     --destructive-foreground: 0 0% 100%;
-    --border: 200 16% 87%;
-    --input: 200 16% 80%;
+    --border: 36 18% 86%;
+    --input: 36 14% 78%;
     --ring: 174 80% 27%;
     --radius: 0.5rem;
-    --sidebar-background: 0 0% 100%;
+    --sidebar-background: 40 33% 98.5%;
     --sidebar-foreground: 200 18% 30%;
     --sidebar-primary: 174 80% 27%;
     --sidebar-primary-foreground: 0 0% 100%;
     --sidebar-accent: 174 22% 93%;
     --sidebar-accent-foreground: 174 50% 22%;
-    --sidebar-border: 200 16% 87%;
+    --sidebar-border: 36 18% 86%;
     --sidebar-ring: 174 80% 27%;
     --success: 152 56% 31%;
     --success-foreground: 0 0% 100%;
@@ -39,9 +39,17 @@
     --warning-foreground: 0 0% 100%;
     --hero-foreground: 0 0% 100%;
     --hero-scrim: 190 30% 9%;
-    --gradient-hero: linear-gradient(150deg, hsl(var(--background)), hsl(var(--secondary)));
+    --gradient-hero: linear-gradient(150deg, hsl(var(--background)), hsl(var(--secondary)) 70%, hsl(38 70% 92%));
+    --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    --dur-press: 100ms;
+    --dur-hover: 130ms;
+    --dur-tab: 180ms;
+    --dur-menu: 170ms;
+    --dur-modal: 220ms;
+    --dur-page: 260ms;
+    --dur-toast: 220ms;
     --shadow-glow: 0 4px 16px -6px hsl(var(--primary) / 0.22);
-    --shadow-elegant: 0 2px 8px -4px hsl(var(--foreground) / 0.12);
+    --shadow-elegant: 0 1px 2px hsl(30 20% 20% / 0.04), 0 4px 14px -6px hsl(30 25% 20% / 0.12);
   }
 
   .dark {
@@ -114,6 +122,12 @@
   .hero-scrim {
     background: linear-gradient(90deg, hsl(var(--hero-scrim) / 0.88), hsl(var(--hero-scrim) / 0.5) 48%, hsl(var(--hero-scrim) / 0.05));
   }
+  .page-enter { animation: page-in var(--dur-page) var(--ease-out) both; }
+  .press { transition: transform var(--dur-press) var(--ease-out); }
+  .press:active { transform: scale(0.97); }
+  .check-pop { animation: check-pop 200ms var(--ease-out) both; }
+  @keyframes page-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  @keyframes check-pop { 0% { opacity: 0; transform: scale(0.6); } 70% { transform: scale(1.08); } 100% { opacity: 1; transform: scale(1); } }
   .mobile-dock { padding-bottom: max(8px, env(safe-area-inset-bottom)); }
   .arrival-frame { min-height: min(470px, calc(100svh - 145px)); }
   @media (min-width: 640px) { .arrival-frame { min-height: min(490px, calc(100svh - 165px)); } }

@@ -5,3 +5,4 @@
 - Offline outboxes share account-scoped Web Locks with an in-tab fallback and recheck the active session before sending to prevent cross-tab races and wrong-account writes.
 - Auth hydration uses request generations and current-user checks; parallel profile/role requests must not apply after sign-out or an account change.
 - Chat conversation summaries are membership-scoped server calls with paginated loading to avoid per-conversation request cascades.
+- Motion durations come from --dur-* tokens and shared primitives in src/index.css/components/ui, so timing stays consistent and light on low-end devices.

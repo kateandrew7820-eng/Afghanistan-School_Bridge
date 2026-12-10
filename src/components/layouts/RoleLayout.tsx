@@ -294,7 +294,7 @@ export default function RoleLayout({
             </Button>
           </div>
         )}
-        <div className="p-4 sm:p-6 lg:p-8 max-w-[1400px] mx-auto">
+        <div key={location.pathname} className="page-enter p-4 sm:p-6 lg:p-8 max-w-[1400px] mx-auto">
           <ErrorBoundary>{children}</ErrorBoundary>
         </div>
       </main>
