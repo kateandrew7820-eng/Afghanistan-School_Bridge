@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
+import { untypedRpc } from '@/lib/untypedRpc';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -37,6 +38,13 @@ interface ProvinceInfo extends ProvinceRow {
   schoolCount: number;
 }
 
+interface RpcProvince {
+  id: string;
+  name: string;
+  districts: Array<DistrictRow & { schools: SchoolRow[] }>;
+  unassignedSchools: SchoolRow[];
+}
+
 const FALLBACK_PROVINCES: ProvinceRow[] = [
   'کابل', 'هرات', 'بلخ', 'قندهار', 'ننگرهار', 'بدخشان', 'غزنی', 'پکتیا',
   'بامیان', 'فاریاب', 'جوزجان', 'کندز', 'تخار', 'بغلان', 'سمنگان', 'سرپل',
@@ -53,6 +61,32 @@ export default function MinistryProvinces() {
   const { data, isLoading, isError } = useQuery({
     queryKey: ['ministry-province-hierarchy'],
     queryFn: async () => {
+      const rpcResult = await untypedRpc('get_ministry_province_hierarchy');
+      if (!rpcResult.error && Array.isArray(rpcResult.data)) {
+        return (rpcResult.data as RpcProvince[]).map((province): ProvinceInfo => {
+          const districts = [...province.districts];
+          if (province.unassignedSchools.length > 0) {
+            districts.push({
+              id: `unassigned-${province.id}`,
+              name: 'ولسوالی ثبت‌نشده',
+              province_id: province.id,
+              schools: province.unassignedSchools,
+            });
+          }
+          return {
+            id: province.id,
+            name: province.name,
+            districts,
+            districtCount: province.districts.length,
+            schoolCount: districts.reduce((total, district) => total + district.schools.length, 0),
+          };
+        }).sort((a, b) => b.schoolCount - a.schoolCount || a.name.localeCompare(b.name, 'fa'));
+      }
+
+      if (rpcResult.error) {
+        console.warn('[MinistryProvinces] Hierarchy RPC unavailable; using direct reads.', rpcResult.error);
+      }
+
       const [schoolResult, provinceResult, districtResult] = await Promise.allSettled([
         supabase.from('schools').select('id,name,code,province,district,is_active').order('name'),
         supabase.from('provinces').select('id,name').order('name'),
