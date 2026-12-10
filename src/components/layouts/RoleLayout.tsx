@@ -7,9 +7,16 @@ import { Button } from '@/components/ui/button';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { NotificationBell } from '@/components/NotificationBell';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import { cn } from '@/lib/utils';
 import { getRoleLabel } from '@/lib/verificationHierarchy';
-import { LogOut, Menu, X, User, Search, Command as CmdIcon, LucideIcon, LayoutDashboard } from 'lucide-react';
+import { ChevronDown, LogOut, Menu, X, User, Search, Command as CmdIcon, LucideIcon, LayoutDashboard } from 'lucide-react';
 
 export interface NavItem {
   href: string;
@@ -31,6 +38,7 @@ interface RoleLayoutProps {
   homeHref: string;
   navAriaLabel: string;
   onOpenCommand?: () => void;
+  desktopNavigation?: 'sidebar' | 'topbar';
 }
 
 /**
@@ -39,6 +47,7 @@ interface RoleLayoutProps {
  */
 export default function RoleLayout({
   children, brand, groups, scopeChip, homeHref, navAriaLabel, onOpenCommand,
+  desktopNavigation = 'sidebar',
 }: RoleLayoutProps) {
   const { profile, signOut, isDemoMode, exitDemoMode } = useAuth();
   const location = useLocation();
@@ -64,6 +73,10 @@ export default function RoleLayout({
   const currentItem = [...allItems].sort((a, b) => b.href.length - a.href.length).find((i) =>
     i.href === location.pathname || matchPath({ path: i.href, end: false }, location.pathname)
   );
+  const isItemActive = (item: NavItem) =>
+    location.pathname === item.href
+    || (item.href !== homeHref && location.pathname.startsWith(item.href + '/'));
+  const activeGroup = groups.find((group) => group.items.some(isItemActive));
   const Brand = brand.icon;
   const dockItems = useMemo(() => {
     const home = allItems.find((item) => item.href === homeHref) ?? { href: homeHref, icon: LayoutDashboard, label: 'دشبورد' };
@@ -87,7 +100,10 @@ export default function RoleLayout({
     <div className="min-h-screen bg-background" dir="rtl">
       {/* Top bar */}
       <header
-        className="fixed top-0 right-0 left-0 lg:right-64 h-16 bg-card border-b border-border z-40 flex items-center justify-between px-3 sm:px-6"
+        className={cn(
+          'fixed top-0 right-0 left-0 h-16 bg-card border-b border-border z-40 flex items-center justify-between px-3 sm:px-6',
+          desktopNavigation === 'sidebar' && 'lg:right-64'
+        )}
         role="banner"
       >
         <div className="flex items-center gap-2 min-w-0 flex-1">
@@ -102,17 +118,81 @@ export default function RoleLayout({
             {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </Button>
 
-          {location.pathname !== homeHref && (
-            <NavigationBackButton fallback={homeHref} />
+          {desktopNavigation === 'topbar' && (
+            <div className="hidden lg:flex items-center gap-3 min-w-0">
+              <div className="h-9 w-9 rounded-lg bg-primary/10 flex items-center justify-center shrink-0">
+                <Brand className="h-5 w-5 text-primary" />
+              </div>
+              <div className="min-w-0">
+                <p className="font-heading font-bold text-sm leading-tight truncate">{brand.title}</p>
+                <p className="text-[11px] text-muted-foreground truncate">{brand.subtitle}</p>
+              </div>
+            </div>
           )}
 
-          <div className="min-w-0 flex items-center gap-2">
+          {location.pathname !== homeHref && (
+            <div className="lg:hidden">
+              <NavigationBackButton fallback={homeHref} />
+            </div>
+          )}
+
+          <div className="min-w-0 flex items-center gap-2 lg:hidden">
             <h1 className="font-heading font-semibold text-sm sm:text-base truncate">
               {currentItem?.label ?? 'داشبورد'}
             </h1>
             {scopeChip && <div className="hidden md:flex">{scopeChip}</div>}
           </div>
         </div>
+
+        {desktopNavigation === 'topbar' && (
+          <nav className="hidden lg:flex items-center gap-1 mx-6" role="navigation" aria-label={navAriaLabel}>
+            {groups.map((group) => {
+              const groupActive = activeGroup?.label === group.label;
+              return (
+                <DropdownMenu key={group.label}>
+                  <DropdownMenuTrigger asChild>
+                    <Button
+                      variant="ghost"
+                      className={cn(
+                        'h-10 gap-2 rounded-lg px-3 text-sm',
+                        groupActive
+                          ? 'bg-primary/10 text-primary font-semibold'
+                          : 'text-muted-foreground hover:text-foreground'
+                      )}
+                      aria-label={`باز کردن منوی ${group.label}`}
+                    >
+                      {group.label}
+                      <ChevronDown className="h-3.5 w-3.5" />
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end" sideOffset={8} className="min-w-56 rounded-xl p-2">
+                    <DropdownMenuLabel className="px-2 pb-2 text-xs font-medium text-muted-foreground">
+                      {group.label}
+                    </DropdownMenuLabel>
+                    {group.items.map((item) => {
+                      const active = isItemActive(item);
+                      return (
+                        <DropdownMenuItem key={item.href} asChild>
+                          <Link
+                            to={item.href}
+                            aria-current={active ? 'page' : undefined}
+                            className={cn(
+                              'flex items-center gap-3 rounded-lg px-2 py-2.5 text-sm',
+                              active && 'bg-primary/10 text-primary font-semibold'
+                            )}
+                          >
+                            <item.icon className="h-4 w-4 shrink-0" />
+                            <span>{item.label}</span>
+                          </Link>
+                        </DropdownMenuItem>
+                      );
+                    })}
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              );
+            })}
+          </nav>
+        )}
 
         <div className="flex items-center gap-1 sm:gap-2 shrink-0">
           {onOpenCommand && (
@@ -138,6 +218,20 @@ export default function RoleLayout({
               >
                 <Search className="h-4 w-4" />
               </Button>
+            </>
+          )}
+          {desktopNavigation === 'topbar' && (
+            <>
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={() => navigate('/profile')}
+                className="hidden lg:flex h-9 w-9 text-muted-foreground"
+                aria-label="نمایه کاربر"
+              >
+                <User className="h-4 w-4" />
+              </Button>
+              <ThemeToggle className="hidden lg:flex h-9 w-9 text-muted-foreground" />
             </>
           )}
           <NotificationBell className="h-9 w-9 text-muted-foreground" align="end" />
@@ -167,8 +261,10 @@ export default function RoleLayout({
         id="role-sidebar"
         className={cn(
           'fixed top-0 right-0 h-full w-64 bg-sidebar-background border-l border-sidebar-border z-50',
-          'lg:visible lg:translate-x-0',
-          open ? 'visible translate-x-0' : 'invisible translate-x-full lg:visible lg:translate-x-0'
+          desktopNavigation === 'sidebar'
+            ? 'lg:visible lg:translate-x-0'
+            : 'lg:hidden',
+          open ? 'visible translate-x-0' : 'invisible translate-x-full'
         )}
       >
         <div className="flex flex-col h-full">
@@ -285,7 +381,13 @@ export default function RoleLayout({
       </Dialog>
 
       {/* Main */}
-      <main className="role-content lg:mr-64 pt-16 min-h-screen" role="main">
+      <main
+        className={cn(
+          'role-content pt-16 min-h-screen',
+          desktopNavigation === 'sidebar' && 'lg:mr-64'
+        )}
+        role="main"
+      >
         {isDemoMode && (
           <div className="bg-warning/10 border-b border-warning/30 px-4 py-2 flex items-center justify-between text-xs">
             <span className="text-warning font-medium">⚡ حالت نمایشی — تغییرات ذخیره نمی‌شود</span>

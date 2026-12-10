@@ -55,6 +55,7 @@ export default function MinistryLayout({ children }: Props) {
         }}
         groups={groups}
         onOpenCommand={openCommand}
+        desktopNavigation="topbar"
       >
         {children}
       </RoleLayout>
