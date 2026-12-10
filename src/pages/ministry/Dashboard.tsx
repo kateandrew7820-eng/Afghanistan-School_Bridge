@@ -9,10 +9,10 @@ import { SubmissionList } from '@/components/SubmissionList';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Map, School, Users, BarChart3, TrendingUp, CheckCircle2 } from 'lucide-react';
+import { ChevronDown, Map, School, Users, BarChart3, TrendingUp, CheckCircle2 } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useQuery } from '@tanstack/react-query';
-import { useMemo } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import { NationalTargetsCard } from '@/components/NationalTargetsCard';
 import { AcademicRollupDashboard } from '@/components/academic/AcademicRollupDashboard';
 
@@ -110,13 +110,19 @@ export default function MinistryDashboard() {
         />
       </div>
 
-      {!isDemoMode && <AcademicRollupDashboard level="ministry" />}
+      {!isDemoMode && (
+        <DashboardSection
+          title="نظارت تحصیلی و مقایسه ولایات"
+          description="معلومات تحصیلی، حاضری و مقایسه ولایات"
+        >
+          <AcademicRollupDashboard level="ministry" showHeading={false} />
+        </DashboardSection>
+      )}
 
       {/* Province Breakdown */}
       {provinceBreakdown && provinceBreakdown.length > 0 && (
-        <Card className="border shadow-sm">
-          <CardHeader><CardTitle className="text-sm">ولایات</CardTitle></CardHeader>
-          <CardContent className="space-y-2">
+        <DashboardSection title="ولایات" description="نمای کلی مکاتب ثبت‌شده در ولایات">
+          <div className="space-y-2">
             {provinceBreakdown.slice(0, 10).map((p) => (
               <div key={p.name} className="flex justify-between items-center p-3 rounded-xl border hover:bg-muted/50 transition">
                 <div className="flex items-center gap-2">
@@ -126,30 +132,36 @@ export default function MinistryDashboard() {
                 <Badge variant="outline" className="text-xs">{p.schoolCount} مکتب</Badge>
               </div>
             ))}
-          </CardContent>
-        </Card>
+          </div>
+        </DashboardSection>
       )}
 
       {/* National NESP Targets */}
-      <NationalTargetsCard
-        liveValues={{
-          total_students: stats.students,
-          new_schools_target: stats.schools,
-        }}
-      />
+      <DashboardSection title="اهداف ملی NESP" description="هدف‌ها و وضعیت فعلی برنامه ملی">
+        <NationalTargetsCard
+          showHeader={false}
+          liveValues={{
+            total_students: stats.students,
+            new_schools_target: stats.schools,
+          }}
+        />
+      </DashboardSection>
 
 
       {/* Submissions with Actions */}
       {!isDemoMode && (
-        <SubmissionList
-          title="ارسال‌های اخیر ملی"
-          submissions={recent}
-          loading={loading}
-          showActions
-          onApprove={approve}
-          onReject={(id, table) => reject(id, table)}
-          actionLoading={isUpdating}
-        />
+        <DashboardSection title="ارسال‌های اخیر ملی" description="آخرین ارسال‌ها و اقدامات تأیید یا رد">
+          <SubmissionList
+            title="ارسال‌های اخیر ملی"
+            submissions={recent}
+            loading={loading}
+            showActions
+            showHeader={false}
+            onApprove={approve}
+            onReject={(id, table) => reject(id, table)}
+            actionLoading={isUpdating}
+          />
+        </DashboardSection>
       )}
 
       {/* Actions */}
@@ -175,13 +187,8 @@ export default function MinistryDashboard() {
       </div>
 
       {/* Insights */}
-      <Card className="border shadow-sm">
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-sm">
-            <BarChart3 className="w-4 h-4" /> بینش‌های تجمیعی
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-2">
+      <DashboardSection title="بینش‌های تجمیعی" description="خلاصه نرخ‌ها و وضعیت‌های کلیدی ملی">
+        <div className="space-y-2">
           {(loading && !isDemoMode) ? (
             <div className="space-y-2">
               {[1, 2, 3].map((i) => <Skeleton key={i} className="h-10 w-full rounded-lg" />)}
@@ -193,9 +200,50 @@ export default function MinistryDashboard() {
               <InsightRow label="در انتظار بررسی" value={`${stats.pending}`} />
             </>
           )}
-        </CardContent>
-      </Card>
+        </div>
+      </DashboardSection>
     </div>
+  );
+}
+
+function DashboardSection({
+  title,
+  description,
+  children,
+}: {
+  title: string;
+  description: string;
+  children: ReactNode;
+}) {
+  const [isOpen, setIsOpen] = useState(false);
+  const contentId = `dashboard-section-${title.replace(/\s+/g, '-').toLowerCase()}`;
+
+  return (
+    <section className="overflow-hidden rounded-xl border bg-card shadow-sm">
+      <h2>
+        <button
+          type="button"
+          onClick={() => setIsOpen((open) => !open)}
+          aria-expanded={isOpen}
+          aria-controls={contentId}
+          className="flex w-full items-center justify-between gap-4 px-4 py-4 text-right transition-colors hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary"
+        >
+          <span className="min-w-0">
+            <span className="block text-sm font-semibold">{title}</span>
+            <span className="mt-1 block text-xs text-muted-foreground">{description}</span>
+          </span>
+          <ChevronDown
+            aria-hidden="true"
+            className={`h-5 w-5 shrink-0 text-muted-foreground transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`}
+          />
+        </button>
+      </h2>
+      {isOpen && (
+        <div id={contentId} className="border-t p-4">
+          {children}
+        </div>
+      )}
+    </section>
   );
 }
 

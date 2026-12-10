@@ -20,6 +20,7 @@ type Row = {
 interface Props {
   /** Optional live values keyed by metric_key to display current vs target */
   liveValues?: Record<string, number>;
+  showHeader?: boolean;
 }
 
 function formatNumber(n: number, unit?: string | null) {
@@ -29,7 +30,7 @@ function formatNumber(n: number, unit?: string | null) {
   return n.toLocaleString('fa-AF');
 }
 
-export const NationalTargetsCard = memo(function NationalTargetsCard({ liveValues = {} }: Props) {
+export const NationalTargetsCard = memo(function NationalTargetsCard({ liveValues = {}, showHeader = true }: Props) {
   const { data, isLoading } = useQuery({
     queryKey: ['nesp-reference'],
     queryFn: async () => {
@@ -44,13 +45,15 @@ export const NationalTargetsCard = memo(function NationalTargetsCard({ liveValue
   });
 
   return (
-    <Card className="border shadow-sm">
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2 text-sm">
-          <Target className="w-4 h-4" />
-          اهداف ملی NESP
-        </CardTitle>
-      </CardHeader>
+    <Card className={showHeader ? 'border shadow-sm' : 'border-0 shadow-none'}>
+      {showHeader && (
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2 text-sm">
+            <Target className="w-4 h-4" />
+            اهداف ملی NESP
+          </CardTitle>
+        </CardHeader>
+      )}
       <CardContent className="space-y-2">
         {isLoading ? (
           <div className="space-y-2">

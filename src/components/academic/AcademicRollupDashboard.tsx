@@ -14,9 +14,10 @@ const formatRate = (value: number | null) => value === null ? '—' : `${numberF
 
 interface AcademicRollupDashboardProps {
   level: RollupLevel;
+  showHeading?: boolean;
 }
 
-export function AcademicRollupDashboard({ level }: AcademicRollupDashboardProps) {
+export function AcademicRollupDashboard({ level, showHeading = true }: AcademicRollupDashboardProps) {
   const [academicYear, setAcademicYear] = useState('');
   const [gender, setGender] = useState('all');
   const [subject, setSubject] = useState('');
@@ -80,12 +81,14 @@ export function AcademicRollupDashboard({ level }: AcademicRollupDashboardProps)
   return (
     <section className="space-y-4" aria-labelledby={`academic-rollup-${level}`}>
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h2 id={`academic-rollup-${level}`} className="text-lg font-semibold">نظارت تحصیلی</h2>
-          <p className="text-sm text-muted-foreground">
-            آمار بر اساس گزارش‌های تأییدشده مکاتب و ارزیابی‌های ثبت‌شده
-          </p>
-        </div>
+        {showHeading && (
+          <div>
+            <h2 id={`academic-rollup-${level}`} className="text-lg font-semibold">نظارت تحصیلی</h2>
+            <p className="text-sm text-muted-foreground">
+              آمار بر اساس گزارش‌های تأییدشده مکاتب و ارزیابی‌های ثبت‌شده
+            </p>
+          </div>
+        )}
         {currentDrill && (
           <button type="button" className="text-sm text-primary underline" onClick={() => setDrillPath(drillPath.slice(0, -1))}>
             بازگشت از {currentDrill.title}

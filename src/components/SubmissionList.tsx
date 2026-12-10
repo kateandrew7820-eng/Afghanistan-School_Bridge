@@ -26,6 +26,7 @@ interface SubmissionListProps {
   onApprove?: (id: string, type: string) => void;
   onReject?: (id: string, type: string, reason?: string) => void;
   actionLoading?: boolean;
+  showHeader?: boolean;
 }
 
 export function SubmissionList({
@@ -37,6 +38,7 @@ export function SubmissionList({
   onApprove,
   onReject,
   actionLoading = false,
+  showHeader = true,
 }: SubmissionListProps) {
   const tableMap: Record<string, string> = {
     statistics: 'statistics_submissions',
@@ -60,10 +62,12 @@ export function SubmissionList({
 
   return (
     <>
-      <Card className="border shadow-sm">
-        <CardHeader>
-          <CardTitle className="text-sm">{title}</CardTitle>
-        </CardHeader>
+      <Card className={showHeader ? 'border shadow-sm' : 'border-0 shadow-none'}>
+        {showHeader && (
+          <CardHeader>
+            <CardTitle className="text-sm">{title}</CardTitle>
+          </CardHeader>
+        )}
         <CardContent>
           {loading ? (
             <div className="space-y-3">
