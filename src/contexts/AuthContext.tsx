@@ -97,8 +97,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
    */
   const loadUserData = useCallback(async (userId: string) => {
     const version = ++hydrationVersion.current;
-    setProfileLoading(true);
     const cachedUserData = readCachedUserData(userId);
+    const cachedRole = cachedUserData?.role
+      ?? (cachedUserData?.profile?.role as UserRole | null)
+      ?? null;
+
+    if (cachedRole) setRole(cachedRole);
+    if (cachedUserData?.profile) setProfile(cachedUserData.profile);
+    setProfileLoading(!cachedRole || !cachedUserData?.profile);
+
     try {
       const [roleResult, profileResult] = await Promise.all([
         getUserRole(userId),
@@ -158,16 +165,19 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           activeUserId.current = currentSession.user.id;
           setUser(currentSession.user);
           setSession(currentSession);
-          await loadUserData(currentSession.user.id);
+          setLoading(false);
+          void loadUserData(currentSession.user.id);
         } else {
           setUser(null);
           setSession(null);
           setRole(null);
           setProfile(null);
+          setProfileLoading(false);
         }
       } catch (err) {
         if (isMounted) {
           setError(err instanceof Error ? err : new Error('Failed to initialize auth'));
+          setProfileLoading(false);
         }
       } finally {
         if (isMounted) setLoading(false);
@@ -323,7 +333,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setDemoTier(tier);
     setIsDemoMode(true);
     setLoading(false);
-    setUser({ id: 'demo-user', email: 'demo@example.com' } as any);
+    setUser({
+      id: 'demo-user',
+      email: 'demo@example.com',
+      app_metadata: {},
+      user_metadata: {},
+      aud: 'authenticated',
+      created_at: new Date().toISOString(),
+    });
   };
 
   const exitDemoModeFunc = () => {
@@ -337,14 +354,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const setDevQuickModeFunc = () => {
     if (import.meta.env.MODE !== 'development') return;
     
-    const mockDevUser = {
+    const mockDevUser: User = {
       id: 'dev-quick-user-' + Date.now(),
       email: 'developer@test.local',
       user_metadata: { full_name: 'سازنده' },
       app_metadata: {},
       aud: 'authenticated',
       created_at: new Date().toISOString(),
-    } as any;
+    };
 
     const mockDevProfile: Profile = {
       id: 'dev-profile-' + Date.now(),

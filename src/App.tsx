@@ -118,8 +118,8 @@ function ProtectedRoute({ children, allowedTier }: { children: React.ReactNode; 
   const resolvedRole: UserRole | null = role ?? (profile?.role as UserRole | null) ?? null;
   const resolvedRoleTier = roleTier ?? (resolvedRole ? getRoleTier(resolvedRole) : null);
 
-  // Show spinner while auth OR profile is loading
-  if (loading || profileLoading) {
+  // Only block when authentication is unresolved or there is no cached role to route with.
+  if (loading || (!resolvedRole && profileLoading)) {
     return (
       <div className="min-h-screen flex items-center justify-center">
         <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
@@ -187,7 +187,6 @@ function AppRoutes() {
       <Route
         path="/login"
         element={
-          user && roleTier && profileLoading ? <LoadingFallback /> :
           user && roleTier && profile?.status !== 'rejected' && profile?.status !== 'denied' ?
             <Navigate to={getDashboardRoute()} replace /> : <Login />
         }
@@ -410,9 +409,7 @@ function AppRoutes() {
 }
 
 function ChatRoute() {
-  const { roleTier, profileLoading } = useAuth();
-
-  if (profileLoading) return <LoadingFallback />;
+  const { roleTier } = useAuth();
 
   const chat = <ChatPage />;
   switch (roleTier) {
