@@ -1,9 +1,9 @@
 # Speed and reliability
-- [ ] Restore missing chat and academic services with protected access.
-- [ ] Replace conversation query cascades with one bounded request.
-- [ ] Add server summaries and paginated submission lists without truncating exports.
-- [ ] Protect offline sync across tabs and account changes.
-- [ ] Guard concurrent authentication hydration and verify real journeys.
+- [x] Restore missing chat and academic services with protected access.
+- [x] Replace conversation query cascades with one bounded request.
+- [x] Add server summaries and paginated submission lists without truncating exports.
+- [x] Protect offline sync across tabs and account changes.
+- [x] Guard concurrent authentication hydration and verify real journeys.
 
 # Visual transformation
 - [x] Refine semantic tokens, typography, controls and shared page headers.
