@@ -5,7 +5,7 @@ import { untypedRpc } from '@/lib/untypedRpc';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
-import { ChevronDown, Map, School, Search } from 'lucide-react';
+import { ChevronDown, Map as MapIcon, School, Search } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 interface ProvinceRow {
@@ -206,7 +206,7 @@ export default function MinistryProvinces() {
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h1 className="flex items-center gap-2 text-2xl font-bold">
-            <Map className="h-6 w-6" />
+            <MapIcon className="h-6 w-6" />
             ولایات
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
