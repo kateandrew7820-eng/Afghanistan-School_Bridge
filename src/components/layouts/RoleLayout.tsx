@@ -16,7 +16,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { cn } from '@/lib/utils';
 import { getRoleLabel } from '@/lib/verificationHierarchy';
-import { ChevronDown, LogOut, Menu, X, User, Search, Command as CmdIcon, LucideIcon, LayoutDashboard } from 'lucide-react';
+import { ChevronDown, LogOut, Menu, X, Search, Command as CmdIcon, LucideIcon, LayoutDashboard } from 'lucide-react';
 
 export interface NavItem {
   href: string;
@@ -120,15 +120,19 @@ export default function RoleLayout({
           </Button>
 
           {desktopNavigation === 'topbar' && (
-            <div className="hidden md:flex items-center gap-3 min-w-0">
+            <Link
+              to="/profile"
+              aria-label={`${brand.title} — مشاهده پروفایل`}
+              className="press hidden md:flex items-center gap-3 min-w-0 rounded-lg px-2 py-1 -mx-2 transition-colors duration-[130ms] ease-out hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
               <div className="h-9 w-9 rounded-lg bg-primary/10 flex items-center justify-center shrink-0">
                 <Brand className="h-5 w-5 text-primary" />
               </div>
-              <div className="min-w-0">
+              <div className="min-w-0 text-right">
                 <p className="font-heading font-bold text-sm leading-tight truncate">{brand.title}</p>
-                <p className="text-[11px] text-muted-foreground truncate">{brand.subtitle}</p>
+                <p className="text-[11px] text-muted-foreground truncate">{profile?.full_name || brand.subtitle}</p>
               </div>
-            </div>
+            </Link>
           )}
 
           {location.pathname !== homeHref && (
@@ -221,17 +225,6 @@ export default function RoleLayout({
               </Button>
             </>
           )}
-          {desktopNavigation === 'topbar' && (
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={() => navigate('/profile')}
-              className="hidden md:flex h-9 w-9 text-muted-foreground"
-              aria-label="حساب کاربری"
-            >
-              <User className="h-4 w-4" />
-            </Button>
-          )}
           <NotificationBell
             className={cn(
               'h-9 w-9 text-muted-foreground',
@@ -276,32 +269,24 @@ export default function RoleLayout({
       >
         <div className="flex flex-col h-full">
           {/* Brand */}
-          <div className="h-16 flex items-center gap-3 px-4 border-b border-border">
-            <div className="h-9 w-9 rounded-lg bg-primary/10 flex items-center justify-center shrink-0">
-              <Brand className="h-5 w-5 text-primary" />
-            </div>
-            <Button variant="ghost" size="icon-sm" className="md:hidden shrink-0" aria-label="بستن منو" onClick={() => setOpen(false)}><X /></Button>
-            <div className="min-w-0">
-              <p className="font-heading font-bold text-sm leading-tight truncate">{brand.title}</p>
-              <p className="text-[11px] text-muted-foreground truncate">{brand.subtitle}</p>
-            </div>
-          </div>
-          <div className="px-3 py-3 border-b border-border">
-            <Button
-              variant="ghost"
-              className="w-full justify-start gap-2 h-10 px-3 text-sm text-foreground"
-              onClick={() => {
-                setOpen(false);
-                navigate('/profile');
-              }}
+          <div className="h-16 flex items-center gap-2 px-3 border-b border-border">
+            <button
+              type="button"
+              onClick={() => { setOpen(false); navigate('/profile'); }}
+              aria-label={`${brand.title} — مشاهده پروفایل`}
+              className="press flex flex-1 items-center gap-3 min-w-0 rounded-lg px-1 py-1 text-right transition-colors duration-[130ms] ease-out hover:bg-sidebar-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
-              <User className="h-4 w-4 shrink-0" />
-              {profile?.full_name && (
-                <span className="text-xs text-muted-foreground truncate">
-                  {profile.full_name}{profile.role ? ` (${getRoleLabel(profile.role)})` : ''}
-                </span>
-              )}
-            </Button>
+              <div className="h-9 w-9 rounded-lg bg-primary/10 flex items-center justify-center shrink-0">
+                <Brand className="h-5 w-5 text-primary" />
+              </div>
+              <div className="min-w-0">
+                <p className="font-heading font-bold text-sm leading-tight truncate">{brand.title}</p>
+                <p className="text-[11px] text-muted-foreground truncate">
+                  {profile?.full_name ? `${profile.full_name}${profile.role ? ` (${getRoleLabel(profile.role)})` : ''}` : brand.subtitle}
+                </p>
+              </div>
+            </button>
+            <Button variant="ghost" size="icon-sm" className="md:hidden shrink-0" aria-label="بستن منو" onClick={() => setOpen(false)}><X /></Button>
           </div>
           {/* Grouped nav */}
           <nav
