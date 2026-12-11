@@ -184,7 +184,7 @@ export default function MinistryProvinces() {
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h1 className="flex items-center gap-2 text-2xl font-bold">
-            <MapIcon className="h-6 w-6" />
+            <Map className="h-6 w-6" />
             ولایات
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
