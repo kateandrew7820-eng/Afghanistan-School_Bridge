@@ -2,7 +2,6 @@ import { useMemo, useState, type ReactNode } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
-import { untypedRpc } from '@/lib/untypedRpc';
 import { sanitizeError } from '@/lib/sanitizeError';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -52,13 +51,6 @@ interface ProvinceInfo extends ProvinceRow {
   districts: DistrictInfo[];
   districtCount: number;
   schoolCount: number;
-}
-
-interface RpcProvince {
-  id: string;
-  name: string;
-  districts: Array<DistrictRow & { schools: SchoolRow[] }>;
-  unassignedSchools: SchoolRow[];
 }
 
 interface SchoolDetails {
@@ -641,31 +633,7 @@ function toPersianNumber(value: number | string): string {
 }
 
 async function loadProvinceHierarchy(): Promise<ProvinceInfo[]> {
-  const rpcResult = await untypedRpc('get_ministry_province_hierarchy');
-  if (!rpcResult.error && Array.isArray(rpcResult.data)) {
-    return (rpcResult.data as RpcProvince[]).map((province): ProvinceInfo => {
-      const districts = [...province.districts];
-      if (province.unassignedSchools.length > 0) {
-        districts.push({
-          id: `unassigned-${province.id}`,
-          name: 'ولسوالی ثبت‌نشده',
-          province_id: province.id,
-          schools: province.unassignedSchools,
-        });
-      }
-      return {
-        id: province.id,
-        name: province.name,
-        districts,
-        districtCount: province.districts.length,
-        schoolCount: districts.reduce((total, district) => total + district.schools.length, 0),
-      };
-    }).sort((a, b) => b.schoolCount - a.schoolCount || a.name.localeCompare(b.name, 'fa'));
-  }
-
-  if (rpcResult.error) {
-    console.warn('[MinistryProvinces] Hierarchy RPC unavailable; using direct reads.', rpcResult.error);
-  }
+  await ensureFreshAuthenticatedSession();
 
   const [schoolResult, provinceResult, districtResult] = await Promise.allSettled([
     supabase.from('schools').select('*').order('name'),
@@ -759,6 +727,23 @@ async function loadProvinceHierarchy(): Promise<ProvinceInfo[]> {
       schoolCount: provinceDistricts.reduce((total, district) => total + district.schools.length, 0),
     };
   }).sort((a, b) => b.schoolCount - a.schoolCount || a.name.localeCompare(b.name, 'fa'));
+}
+
+async function ensureFreshAuthenticatedSession(): Promise<void> {
+  const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+  if (sessionError || !sessionData.session) {
+    throw new Error('نشست شما معتبر نیست. لطفاً دوباره وارد شوید.');
+  }
+
+  const expiresAt = sessionData.session.expires_at;
+  if (expiresAt && expiresAt * 1000 > Date.now() + 2 * 60_000) return;
+
+  const { data, error } = await supabase.auth.refreshSession({
+    refresh_token: sessionData.session.refresh_token,
+  });
+  if (error || !data.session) {
+    throw new Error('نشست شما منقضی شده است. لطفاً دوباره وارد شوید.');
+  }
 }
 
 async function loadSchoolDetails(schoolId: string): Promise<SchoolDetails> {
