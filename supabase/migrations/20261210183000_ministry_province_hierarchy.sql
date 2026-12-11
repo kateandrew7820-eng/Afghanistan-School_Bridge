@@ -74,5 +74,20 @@ AS $$
   END;
 $$;
 
+DROP POLICY IF EXISTS "Ministry hierarchy can read provinces" ON public.provinces;
+CREATE POLICY "Ministry hierarchy can read provinces"
+ON public.provinces FOR SELECT TO authenticated
+USING (public.is_admin());
+
+DROP POLICY IF EXISTS "Ministry hierarchy can read districts" ON public.districts;
+CREATE POLICY "Ministry hierarchy can read districts"
+ON public.districts FOR SELECT TO authenticated
+USING (public.is_admin());
+
+DROP POLICY IF EXISTS "Ministry hierarchy can read schools" ON public.schools;
+CREATE POLICY "Ministry hierarchy can read schools"
+ON public.schools FOR SELECT TO authenticated
+USING (public.is_admin());
+
 REVOKE ALL ON FUNCTION public.get_ministry_province_hierarchy() FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION public.get_ministry_province_hierarchy() TO authenticated;

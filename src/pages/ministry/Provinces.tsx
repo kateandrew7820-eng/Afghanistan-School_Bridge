@@ -668,15 +668,38 @@ async function loadProvinceHierarchy(): Promise<ProvinceInfo[]> {
   }
 
   const [schoolResult, provinceResult, districtResult] = await Promise.allSettled([
-    supabase.from('schools').select('id,name,code,province,district,is_active').order('name'),
+    supabase.from('schools').select('*').order('name'),
     supabase.from('provinces').select('id,name').order('name'),
     supabase.from('districts').select('id,name,province_id').order('name'),
   ]);
 
-  if (schoolResult.status === 'rejected') throw schoolResult.reason;
-  if (schoolResult.value.error) throw schoolResult.value.error;
+  let schools: SchoolRow[] = [];
+  if (schoolResult.status === 'fulfilled' && !schoolResult.value.error) {
+    schools = (schoolResult.value.data ?? []) as SchoolRow[];
+  } else {
+    const profileResult = await supabase
+      .from('profiles')
+      .select('school_id,school_name,province,district')
+      .not('school_id', 'is', null);
 
-  const schools = (schoolResult.value.data ?? []) as SchoolRow[];
+    if (profileResult.error) {
+      console.warn('[MinistryProvinces] School records unavailable; showing province metadata only.', profileResult.error);
+    } else {
+      const uniqueSchools = new Map<string, SchoolRow>();
+      for (const profile of profileResult.data ?? []) {
+        if (!profile.school_id || !profile.school_name) continue;
+        uniqueSchools.set(profile.school_id, {
+          id: profile.school_id,
+          name: profile.school_name,
+          code: null,
+          province: profile.province,
+          district: profile.district,
+          is_active: true,
+        });
+      }
+      schools = [...uniqueSchools.values()].sort((a, b) => a.name.localeCompare(b.name, 'fa'));
+    }
+  }
   const masterProvinces = provinceResult.status === 'fulfilled'
     ? (provinceResult.value.data ?? []) as ProvinceRow[]
     : [];
