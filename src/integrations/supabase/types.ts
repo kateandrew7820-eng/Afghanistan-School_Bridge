@@ -1071,7 +1071,12 @@ export type Database = {
           district_id: string | null
           full_name: string | null
           id: string
+          is_profile_completed: boolean | null
           phone_number: string | null
+          profile_answers: Json | null
+          profile_completed_at: string | null
+          profile_completion_skipped: boolean | null
+          profile_skipped_at: string | null
           province: string | null
           province_id: string | null
           rejection_reason: string | null
@@ -1091,7 +1096,12 @@ export type Database = {
           district_id?: string | null
           full_name?: string | null
           id?: string
+          is_profile_completed?: boolean | null
           phone_number?: string | null
+          profile_answers?: Json | null
+          profile_completed_at?: string | null
+          profile_completion_skipped?: boolean | null
+          profile_skipped_at?: string | null
           province?: string | null
           province_id?: string | null
           rejection_reason?: string | null
@@ -1110,7 +1120,12 @@ export type Database = {
           district_id?: string | null
           full_name?: string | null
           id?: string
+          is_profile_completed?: boolean | null
           phone_number?: string | null
+          profile_answers?: Json | null
+          profile_completed_at?: string | null
+          profile_completion_skipped?: boolean | null
+          profile_skipped_at?: string | null
           province?: string | null
           province_id?: string | null
           rejection_reason?: string | null
@@ -1908,6 +1923,37 @@ export type Database = {
         }
         Returns: string
       }
+      search_schools_for_onboarding: {
+        Args: {
+          _district_id?: string
+          _limit?: number
+          _province_id?: string
+          _search?: string
+        }
+        Returns: {
+          code: string
+          district: string
+          district_id: string
+          id: string
+          name: string
+          province: string
+          province_id: string
+        }[]
+      }
+      submit_own_profile: {
+        Args: {
+          _district_id?: string
+          _full_name: string
+          _phone_number: string
+          _profile_answers?: Json
+          _province_id?: string
+          _role: string
+          _school_id?: string
+          _school_name?: string
+          _school_not_listed?: boolean
+        }
+        Returns: undefined
+      }
     }
     Enums: {
       app_role:
@@ -1918,6 +1964,7 @@ export type Database = {
         | "district_admin"
         | "province_admin"
         | "ministry_admin"
+        | "student"
       conversation_member_role: "member" | "admin"
       conversation_type: "direct" | "group"
       review_stage:
@@ -2061,6 +2108,7 @@ export const Constants = {
         "district_admin",
         "province_admin",
         "ministry_admin",
+        "student",
       ],
       conversation_member_role: ["member", "admin"],
       conversation_type: ["direct", "group"],

@@ -29,6 +29,27 @@
       "when": 1796911715158,
       "tag": "0003_restrict_deadlines_read",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797092640662,
+      "tag": "0004_add_profile_completion_tracking",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797092732466,
+      "tag": "0005_prepare_onboarding_roles_and_completion",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797092756908,
+      "tag": "0006_secure_profile_onboarding_submission",
+      "breakpoints": true
     }
   ]
 }
