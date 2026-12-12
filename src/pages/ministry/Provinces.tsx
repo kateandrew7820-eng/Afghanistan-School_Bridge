@@ -14,7 +14,7 @@ import {
   BookOpen,
   ChevronLeft,
   GraduationCap,
-  Map,
+  Map as MapIcon,
   School,
   Search,
   Users,
@@ -176,7 +176,7 @@ export default function MinistryProvinces() {
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h1 className="flex items-center gap-2 text-2xl font-bold">
-            <Map className="h-6 w-6" />
+            <MapIcon className="h-6 w-6" />
             ولایات
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
@@ -216,7 +216,7 @@ export default function MinistryProvinces() {
               <div className="absolute -left-8 -top-8 h-24 w-24 rounded-full bg-primary/[0.04] transition-transform group-hover:scale-125" />
               <div className="relative flex items-start justify-between gap-4">
                 <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary/10 text-primary">
-                  <Map className="h-5 w-5" />
+                  <MapIcon className="h-5 w-5" />
                 </span>
                 <span className="flex h-8 w-8 items-center justify-center rounded-full border text-muted-foreground transition-colors group-hover:border-primary/30 group-hover:text-primary">
                   <ChevronLeft className="h-4 w-4" />
@@ -228,7 +228,7 @@ export default function MinistryProvinces() {
               </div>
               <div className="relative mt-5 flex items-center gap-2">
                 <MetricPill icon={<School className="h-3.5 w-3.5" />} label={`${toPersianNumber(province.schoolCount)} مکتب`} />
-                <MetricPill icon={<Map className="h-3.5 w-3.5" />} label={`${toPersianNumber(province.districtCount)} ولسوالی`} />
+                <MetricPill icon={<MapIcon className="h-3.5 w-3.5" />} label={`${toPersianNumber(province.districtCount)} ولسوالی`} />
               </div>
             </button>
           ))}
@@ -258,7 +258,7 @@ function ProvincePage({
       />
 
       <div className="grid gap-3 sm:grid-cols-2">
-        <SummaryCard label="ولسوالی‌ها" value={province.districtCount} icon={<Map />} />
+        <SummaryCard label="ولسوالی‌ها" value={province.districtCount} icon={<MapIcon />} />
         <SummaryCard label="مکاتب" value={province.schoolCount} icon={<School />} />
       </div>
 
@@ -275,7 +275,7 @@ function ProvincePage({
             >
               <div className="flex items-start justify-between gap-4">
                 <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
-                  <Map className="h-5 w-5" />
+                  <MapIcon className="h-5 w-5" />
                 </span>
                 <ChevronLeft className="h-4 w-4 text-muted-foreground transition-transform group-hover:-translate-x-1" />
               </div>

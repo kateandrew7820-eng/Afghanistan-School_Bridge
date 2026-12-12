@@ -38,8 +38,8 @@ export function MinistryMetricCard({
   return (
     <Card
       className={cn(
-        'group relative min-h-[154px] overflow-hidden rounded-2xl border-border/70 p-5',
-        'transition-[border-color,box-shadow,transform] duration-[130ms] ease-out',
+        'group relative min-h-[154px] overflow-hidden rounded-lg border-border/70 p-5',
+        'transition-[border-color,box-shadow,transform] duration-[var(--dur-hover)] ease-out',
         'hover:-translate-y-0.5 hover:border-primary/25 hover:shadow-glow',
         className,
       )}
@@ -56,7 +56,7 @@ export function MinistryMetricCard({
             </p>
           )}
         </div>
-        <div className={cn('flex h-11 w-11 shrink-0 items-center justify-center rounded-xl', TONES[tone].icon)}>
+        <div className={cn('flex h-11 w-11 shrink-0 items-center justify-center rounded-lg', TONES[tone].icon)}>
           <Icon className="h-5 w-5" aria-hidden="true" />
         </div>
       </div>

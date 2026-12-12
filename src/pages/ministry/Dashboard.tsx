@@ -57,8 +57,7 @@ export default function MinistryDashboard() {
 
   return (
     <div className="space-y-6 pb-4 text-foreground">
-      <section className="relative overflow-hidden rounded-2xl border border-primary/15 bg-gradient-to-l from-primary/10 via-card to-warning/5 p-5 shadow-elegant sm:p-6 lg:p-7">
-        <div aria-hidden="true" className="absolute -left-16 -top-20 h-52 w-52 rounded-full border-[28px] border-warning/5" />
+      <section className="border-b border-border pb-6 pt-2 lg:pb-7">
         <div className="relative flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
           <div className="max-w-2xl">
             <Badge variant="secondary" className="mb-4 gap-2 border border-primary/10 bg-card/70 px-3 py-1">
@@ -75,18 +74,18 @@ export default function MinistryDashboard() {
             </Button>
           </div>
 
-          <div className="w-full max-w-sm rounded-2xl border border-primary/15 bg-card/85 p-5 shadow-sm lg:min-w-[300px]">
+          <div className="w-full max-w-sm rounded-lg border border-primary/15 bg-card/85 p-5 shadow-sm lg:min-w-[300px]">
             <div className="flex items-center justify-between gap-4">
               <div>
                 <p className="text-xs text-muted-foreground">نرخ تکمیل ارسال</p>
                 <p className="mt-1 text-3xl font-bold tabular-nums">{completionRate.toLocaleString('fa-AF')}٪</p>
               </div>
-              <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-success/10 text-success">
+              <span className="flex h-11 w-11 items-center justify-center rounded-lg bg-success/10 text-success">
                 <CheckCircle2 className="h-5 w-5" aria-hidden="true" />
               </span>
             </div>
             <div className="mt-4 h-2 overflow-hidden rounded-full bg-muted" aria-label={`نرخ تکمیل ${completionRate} فیصد`}>
-              <div className="h-full rounded-full bg-success transition-[width] duration-300" style={{ width: `${completionRate}%` }} />
+              <div className="h-full rounded-full bg-success " style={{ width: `${completionRate}%` }} />
             </div>
             <div className="mt-3 flex items-center justify-between text-[11px] text-muted-foreground">
               <span>{stats.approved.toLocaleString('fa-AF')} تأییدشده</span>
@@ -97,7 +96,7 @@ export default function MinistryDashboard() {
       </section>
 
       {error && (
-        <div role="alert" className="flex items-center justify-between gap-4 rounded-xl border border-destructive/30 bg-destructive/10 px-4 py-3 text-destructive">
+        <div role="alert" className="flex items-center justify-between gap-4 rounded-lg border border-destructive/30 bg-destructive/10 px-4 py-3 text-destructive">
           <span className="text-sm">{error}</span>
           <Button variant="ghost" size="sm" onClick={() => void refetch()} className="text-destructive hover:bg-destructive/10 hover:text-destructive">تلاش دوباره</Button>
         </div>
@@ -152,7 +151,7 @@ export default function MinistryDashboard() {
         <DashboardSection title="ولایات" description="نمای کلی مکاتب ثبت‌شده در ولایات">
           <div className="space-y-2">
             {provinceBreakdown.slice(0, 10).map((p) => (
-              <div key={p.name} className="flex items-center justify-between rounded-xl border border-border/70 p-3 transition-colors duration-[130ms] hover:bg-muted/50">
+              <div key={p.name} className="flex items-center justify-between rounded-lg border border-border/70 p-3 transition-colors duration-[var(--dur-hover)] hover:bg-muted/50">
                 <div className="flex items-center gap-2">
                   <Map className="h-4 w-4 text-muted-foreground" />
                   <p className="text-sm font-medium">{p.name}</p>
@@ -190,8 +189,8 @@ export default function MinistryDashboard() {
       )}
 
       <div className="grid gap-4 md:grid-cols-2">
-        <Link to="/ministry/submissions" className="rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-          <Card className="group h-full cursor-pointer rounded-2xl border-border/70 transition-[border-color,box-shadow,transform] duration-[130ms] hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-glow">
+        <Link to="/ministry/submissions" className="rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+          <Card className="group h-full cursor-pointer rounded-lg border-border/70 transition-[border-color,box-shadow,transform] duration-[var(--dur-hover)] hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-glow">
             <CardHeader className="flex flex-row items-center justify-between pb-1">
               <CardTitle className="text-sm">مشاهده تمام ارسال‌ها</CardTitle>
               <CheckCircle2 className="h-5 w-5 text-primary" />
@@ -199,8 +198,8 @@ export default function MinistryDashboard() {
             <CardContent><p className="text-xs text-muted-foreground">مرور ملی ارسال‌ها</p></CardContent>
           </Card>
         </Link>
-        <Link to="/ministry/analytics" className="rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-          <Card className="group h-full cursor-pointer rounded-2xl border-border/70 transition-[border-color,box-shadow,transform] duration-[130ms] hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-glow">
+        <Link to="/ministry/analytics" className="rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+          <Card className="group h-full cursor-pointer rounded-lg border-border/70 transition-[border-color,box-shadow,transform] duration-[var(--dur-hover)] hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-glow">
             <CardHeader className="flex flex-row items-center justify-between pb-1">
               <CardTitle className="text-sm">تحلیل ملی</CardTitle>
               <TrendingUp className="h-5 w-5 text-primary" />
@@ -242,14 +241,15 @@ function DashboardSection({
   const contentId = `dashboard-section-${title.replace(/\s+/g, '-').toLowerCase()}`;
 
   return (
-    <section className="overflow-hidden rounded-2xl border border-border/70 bg-card shadow-elegant">
+    <section className="border-t border-border pt-2">
       <h2>
-        <button
+        <Button
+          variant="ghost"
           type="button"
           onClick={() => setIsOpen((open) => !open)}
           aria-expanded={isOpen}
           aria-controls={contentId}
-          className="flex w-full items-center justify-between gap-4 px-5 py-4 text-right transition-colors duration-[130ms] hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary"
+          className="h-auto w-full justify-between gap-4 whitespace-normal px-0 py-4 text-right hover:bg-transparent hover:text-primary"
         >
           <span className="min-w-0">
             <span className="block text-sm font-semibold">{title}</span>
@@ -257,12 +257,12 @@ function DashboardSection({
           </span>
           <ChevronDown
             aria-hidden="true"
-            className={`h-5 w-5 shrink-0 text-muted-foreground transition-transform duration-[180ms] ${isOpen ? 'rotate-180' : ''}`}
+            className={`h-5 w-5 shrink-0 text-muted-foreground transition-transform duration-[var(--dur-tab)] ${isOpen ? 'rotate-180' : ''}`}
           />
-        </button>
+        </Button>
       </h2>
       {isOpen && (
-        <div id={contentId} className="border-t border-border/70 p-4 sm:p-5">
+        <div id={contentId} className="page-enter pb-4 pt-2">
           {children}
         </div>
       )}
@@ -272,7 +272,7 @@ function DashboardSection({
 
 function InsightRow({ label, value }: { label: string; value: string }) {
   return (
-    <div className="flex items-center justify-between rounded-xl border border-border/70 p-3 transition-colors duration-[130ms] hover:bg-muted/50">
+    <div className="flex items-center justify-between rounded-lg border border-border/70 p-3 transition-colors duration-[var(--dur-hover)] hover:bg-muted/50">
       <span className="text-sm">{label}</span>
       <Badge variant="outline">{value}</Badge>
     </div>

@@ -105,8 +105,7 @@ export default function MinistryAnalytics() {
 
   return (
     <div className="space-y-6 pb-4">
-      <section className="relative overflow-hidden rounded-2xl border border-primary/15 bg-gradient-to-l from-primary/10 via-card to-warning/5 p-5 shadow-elegant sm:p-6 lg:p-7">
-        <div aria-hidden="true" className="absolute -left-16 -top-20 h-52 w-52 rounded-full border-[28px] border-warning/5" />
+      <section className="border-b border-border pb-6 pt-2 lg:pb-7">
         <div className="relative flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
           <div className="max-w-2xl">
             <Badge variant="secondary" className="mb-4 gap-2 border border-primary/10 bg-card/70 px-3 py-1">
@@ -114,7 +113,7 @@ export default function MinistryAnalytics() {
               وزارت معارف افغانستان
             </Badge>
             <div className="flex items-center gap-3">
-              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-glow">
+              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground shadow-glow">
                 <TrendingUp className="h-6 w-6" aria-hidden="true" />
               </span>
               <div>
@@ -125,7 +124,7 @@ export default function MinistryAnalytics() {
           </div>
 
           <div className="flex flex-col gap-3 sm:flex-row lg:items-center">
-            <div className="min-w-[190px] rounded-xl border border-primary/15 bg-card/85 px-4 py-3 shadow-sm">
+            <div className="min-w-[190px] rounded-lg border border-primary/15 bg-card/85 px-4 py-3 shadow-sm">
               <div className="flex items-center gap-2 text-xs text-muted-foreground">
                 <CalendarDays className="h-4 w-4 text-primary" aria-hidden="true" />
                 ارسال‌های ۱۴ روز اخیر
@@ -143,7 +142,7 @@ export default function MinistryAnalytics() {
       </section>
 
       {error && (
-        <div role="alert" className="flex flex-col gap-3 rounded-xl border border-destructive/25 bg-destructive/5 px-4 py-3 text-sm text-destructive sm:flex-row sm:items-center sm:justify-between">
+        <div role="alert" className="flex flex-col gap-3 rounded-lg border border-destructive/25 bg-destructive/5 px-4 py-3 text-sm text-destructive sm:flex-row sm:items-center sm:justify-between">
           <span>{error}</span>
           <Button variant="outline" size="sm" onClick={() => void refetch()} className="border-destructive/25 bg-card text-destructive hover:bg-destructive/10">
             <RefreshCw aria-hidden="true" />
@@ -184,7 +183,7 @@ export default function MinistryAnalytics() {
       </section>
 
       <section className="grid gap-5 xl:grid-cols-[minmax(0,1.7fr)_minmax(310px,0.8fr)]" aria-label="روند و وضعیت ارسال‌ها">
-        <Card className="overflow-hidden rounded-2xl border-border/70">
+        <Card className="min-w-0 overflow-hidden rounded-lg border-border/70 p-0">
           <CardHeader className="flex-row items-start justify-between gap-4 space-y-0 px-5 pb-2 pt-5 sm:px-6">
             <div>
               <CardTitle className="flex items-center gap-2 text-base">
@@ -217,8 +216,8 @@ export default function MinistryAnalytics() {
                       labelStyle={{ color: 'hsl(var(--foreground))', fontWeight: 700, marginBottom: 6 }}
                       formatter={(value, name) => [Number(value).toLocaleString('fa-AF'), name === 'submissions' ? 'ارسال‌ها' : 'تأییدشده']}
                     />
-                    <Area type="monotone" dataKey="submissions" stroke={CHART_COLORS.primary} strokeWidth={2.5} fill="url(#ministrySubmissionFill)" activeDot={{ r: 5, strokeWidth: 3, stroke: 'hsl(var(--card))' }} animationDuration={450} />
-                    <Area type="monotone" dataKey="approved" stroke={CHART_COLORS.accent} strokeWidth={2} fill="transparent" strokeDasharray="5 4" activeDot={{ r: 4 }} animationDuration={450} />
+                    <Area type="monotone" dataKey="submissions" stroke={CHART_COLORS.primary} strokeWidth={2.5} fill="url(#ministrySubmissionFill)" activeDot={{ r: 5, strokeWidth: 3, stroke: 'hsl(var(--card))' }} isAnimationActive={false} />
+                    <Area type="monotone" dataKey="approved" stroke={CHART_COLORS.accent} strokeWidth={2} fill="transparent" strokeDasharray="5 4" activeDot={{ r: 4 }} isAnimationActive={false} />
                   </AreaChart>
                 </ResponsiveContainer>
               </div>
@@ -228,7 +227,7 @@ export default function MinistryAnalytics() {
           </CardContent>
         </Card>
 
-        <Card className="overflow-hidden rounded-2xl border-border/70">
+        <Card className="min-w-0 overflow-hidden rounded-lg border-border/70 p-0">
           <CardHeader className="px-5 pb-0 pt-5 sm:px-6">
             <CardTitle className="text-base">وضعیت بررسی ارسال‌ها</CardTitle>
             <CardDescription className="text-xs">توزیع مجموع ارسال‌ها بر اساس وضعیت</CardDescription>
@@ -238,7 +237,7 @@ export default function MinistryAnalytics() {
               {hasStatuses ? (
                 <ResponsiveContainer width="100%" height="100%">
                   <PieChart>
-                    <Pie data={statusData} dataKey="value" nameKey="name" cx="50%" cy="50%" innerRadius={60} outerRadius={82} paddingAngle={4} cornerRadius={6} stroke="hsl(var(--card))" strokeWidth={2} animationDuration={450}>
+                    <Pie data={statusData} dataKey="value" nameKey="name" cx="50%" cy="50%" innerRadius={60} outerRadius={82} paddingAngle={4} cornerRadius={6} stroke="hsl(var(--card))" strokeWidth={2} isAnimationActive={false}>
                       {statusData.map((status) => <Cell key={status.name} fill={status.color} />)}
                     </Pie>
                     <Tooltip contentStyle={TOOLTIP_STYLE} formatter={(value) => Number(value).toLocaleString('fa-AF')} />
@@ -256,7 +255,7 @@ export default function MinistryAnalytics() {
               {statusData.map((status) => {
                 const StatusIcon = status.icon;
                 return (
-                  <div key={status.name} className="flex items-center justify-between rounded-xl border border-border/60 bg-muted/25 px-3 py-2.5">
+                  <div key={status.name} className="flex items-center justify-between rounded-lg border border-border/60 bg-muted/25 px-3 py-2.5">
                     <span className="flex items-center gap-2 text-xs text-muted-foreground">
                       <StatusIcon className="h-4 w-4" style={{ color: status.color }} aria-hidden="true" />
                       {status.name}
@@ -271,7 +270,7 @@ export default function MinistryAnalytics() {
       </section>
 
       <section className="grid gap-5 lg:grid-cols-5" aria-label="تحلیل نوع ارسال و ولایات">
-        <Card className="overflow-hidden rounded-2xl border-border/70 lg:col-span-2">
+        <Card className="min-w-0 overflow-hidden rounded-lg border-border/70 p-0 lg:col-span-2">
           <CardHeader className="px-5 pb-2 pt-5 sm:px-6">
             <CardTitle className="flex items-center gap-2 text-base">
               <BarChart3 className="h-5 w-5 text-primary" aria-hidden="true" />
@@ -288,7 +287,7 @@ export default function MinistryAnalytics() {
                     <XAxis dataKey="name" tick={AXIS_TICK} tickLine={false} axisLine={false} dy={10} />
                     <YAxis tick={AXIS_TICK} tickLine={false} axisLine={false} width={36} allowDecimals={false} tickFormatter={(value) => Number(value).toLocaleString('fa-AF')} />
                     <Tooltip contentStyle={TOOLTIP_STYLE} cursor={{ fill: 'hsl(var(--muted) / 0.35)' }} formatter={(value) => [Number(value).toLocaleString('fa-AF'), 'تعداد']} />
-                    <Bar dataKey="count" radius={[8, 8, 3, 3]} maxBarSize={54} animationDuration={450}>
+                    <Bar dataKey="count" radius={[8, 8, 3, 3]} maxBarSize={54} isAnimationActive={false}>
                       {typeData.map((type) => <Cell key={type.name} fill={type.color} />)}
                     </Bar>
                   </BarChart>
@@ -300,7 +299,7 @@ export default function MinistryAnalytics() {
           </CardContent>
         </Card>
 
-        <Card className="overflow-hidden rounded-2xl border-border/70 lg:col-span-3">
+        <Card className="min-w-0 overflow-hidden rounded-lg border-border/70 p-0 lg:col-span-3">
           <CardHeader className="flex-row items-start justify-between gap-4 space-y-0 px-5 pb-3 pt-5 sm:px-6">
             <div>
               <CardTitle className="flex items-center gap-2 text-base">
@@ -315,7 +314,7 @@ export default function MinistryAnalytics() {
             {provinceData.length > 0 ? (
               <div className="space-y-3">
                 {provinceData.map((province, index) => (
-                  <div key={province.name} className="grid grid-cols-[minmax(90px,0.8fr)_minmax(100px,1.5fr)_auto] items-center gap-3 rounded-xl px-1 py-1.5 transition-colors duration-[130ms] hover:bg-muted/40">
+                  <div key={province.name} className="grid grid-cols-[minmax(70px,0.8fr)_minmax(40px,1.5fr)_auto] items-center gap-3 rounded-lg px-1 py-1.5 transition-colors duration-[var(--dur-hover)] hover:bg-muted/40">
                     <div className="flex min-w-0 items-center gap-2">
                       <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-secondary text-[10px] font-bold text-secondary-foreground">{(index + 1).toLocaleString('fa-AF')}</span>
                       <span className="truncate text-xs font-medium">{province.name}</span>
@@ -339,8 +338,8 @@ export default function MinistryAnalytics() {
 
 function ChartEmpty({ icon: Icon, message }: { icon: typeof Activity; message: string }) {
   return (
-    <div className="flex h-[250px] flex-col items-center justify-center gap-3 rounded-xl bg-muted/25 px-6 text-center">
-      <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-muted text-muted-foreground">
+    <div className="flex h-[250px] flex-col items-center justify-center gap-3 rounded-lg bg-muted/25 px-6 text-center">
+      <span className="flex h-11 w-11 items-center justify-center rounded-lg bg-muted text-muted-foreground">
         <Icon className="h-5 w-5" aria-hidden="true" />
       </span>
       <p className="max-w-xs text-xs leading-6 text-muted-foreground">{message}</p>
@@ -351,17 +350,17 @@ function ChartEmpty({ icon: Icon, message }: { icon: typeof Activity; message: s
 function AnalyticsSkeleton() {
   return (
     <div className="space-y-6" aria-label="در حال بارگذاری تحلیل ملی">
-      <Skeleton className="h-44 rounded-2xl" />
+      <Skeleton className="h-44 rounded-lg" />
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        {Array.from({ length: 4 }).map((_, index) => <Skeleton key={index} className="h-[154px] rounded-2xl" />)}
+        {Array.from({ length: 4 }).map((_, index) => <Skeleton key={index} className="h-[154px] rounded-lg" />)}
       </div>
       <div className="grid gap-5 xl:grid-cols-[minmax(0,1.7fr)_minmax(310px,0.8fr)]">
-        <Skeleton className="h-[390px] rounded-2xl" />
-        <Skeleton className="h-[390px] rounded-2xl" />
+        <Skeleton className="h-[390px] rounded-lg" />
+        <Skeleton className="h-[390px] rounded-lg" />
       </div>
       <div className="grid gap-5 lg:grid-cols-5">
-        <Skeleton className="h-[350px] rounded-2xl lg:col-span-2" />
-        <Skeleton className="h-[350px] rounded-2xl lg:col-span-3" />
+        <Skeleton className="h-[350px] rounded-lg lg:col-span-2" />
+        <Skeleton className="h-[350px] rounded-lg lg:col-span-3" />
       </div>
     </div>
   );
