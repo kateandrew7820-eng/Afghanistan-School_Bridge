@@ -22,7 +22,6 @@ import {
   Zap,
   Eye,
   Edit3,
-  ChevronRight,
   Loader2,
   Save,
   XCircle,
@@ -82,7 +81,7 @@ function passwordErrorMessage(code?: string, retryAfter?: number): string {
 
 export default function ProfilePage() {
   const navigate = useNavigate();
-  const { user, profile, role, signOut } = useAuth();
+  const { user, profile, roleTier, signOut } = useAuth();
   const { showConfirmation } = useConfirmation();
   const { theme, setTheme, systemTheme } = useTheme();
 
@@ -286,18 +285,7 @@ export default function ProfilePage() {
    * The original page displayed many navigation items without routes/actions,
    * which made them appear clickable while doing nothing.
    */
-  const roleHomeRoutes: Record<string, string> = {
-    teacher: '/school',
-    school: '/school',
-    school_principal: '/school',
-    principal: '/school',
-    district_coordinator: '/district',
-    district_admin: '/district',
-    province_coordinator: '/province',
-    province_admin: '/province',
-    ministry_admin: '/ministry',
-  };
-  const homeRoute = roleHomeRoutes[role ?? ''] ?? '/';
+  const homeRoute = roleTier ? `/${roleTier}` : '/';
 
   const quickAccessItems = useMemo(
     () => [
@@ -329,9 +317,9 @@ export default function ProfilePage() {
             <Button
               variant="ghost"
               size="icon"
-              onClick={() => navigate('/')}
+              onClick={() => navigate(homeRoute)}
               className="text-muted-foreground hover:text-foreground"
-              aria-label="بازگشت"
+              aria-label="بازگشت به داشبورد"
             >
               <ArrowRight className="h-5 w-5" />
             </Button>
@@ -343,15 +331,6 @@ export default function ProfilePage() {
               </p>
             </div>
           </div>
-
-          <Button
-            onClick={() => navigate('/')}
-            className="gap-2"
-            variant="outline"
-          >
-            <ChevronRight className="h-4 w-4 ml-1" />
-            بازگشت به داشبورد
-          </Button>
         </div>
       </div>
 
