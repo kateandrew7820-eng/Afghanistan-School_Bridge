@@ -3,7 +3,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
 import { AuthProvider, useAuth } from "@/contexts/AuthContext";
 import { LocalizationProvider } from "@/contexts/LocalizationContext";
 import { ConfirmationProvider } from "@/contexts/ConfirmationContext";
@@ -90,6 +90,11 @@ function LoadingFallback() {
       <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
     </div>
   );
+}
+
+function MinistryProfileReviewsRedirect() {
+  const location = useLocation();
+  return <Navigate to={{ pathname: '/ministry/users', search: location.search }} replace />;
 }
 
 const queryClient = new QueryClient({
@@ -385,7 +390,7 @@ function AppRoutes() {
       } />
       <Route path="/ministry/profile-reviews" element={
         <ProtectedRoute allowedTier="ministry">
-          <MinistryLayout><Suspense fallback={<LoadingFallback />}><ProfileReviews /></Suspense></MinistryLayout>
+          <MinistryProfileReviewsRedirect />
         </ProtectedRoute>
       } />
       <Route path="/ministry/submissions" element={<Navigate to="/ministry/inbox" replace />} />

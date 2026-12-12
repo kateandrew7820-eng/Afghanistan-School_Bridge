@@ -16,7 +16,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { cn } from '@/lib/utils';
 import { getRoleLabel } from '@/lib/verificationHierarchy';
-import { ChevronDown, LogOut, Menu, X, Search, Command as CmdIcon, LucideIcon, LayoutDashboard } from 'lucide-react';
+import { ChevronDown, LogOut, Menu, X, Search, Command as CmdIcon, LucideIcon, LayoutDashboard, MessageSquare } from 'lucide-react';
 
 export interface NavItem {
   href: string;
@@ -71,6 +71,7 @@ export default function RoleLayout({
   }, [onOpenCommand]);
 
   const allItems = useMemo(() => groups.flatMap((g) => g.items), [groups]);
+  const chatItem = allItems.find((item) => item.href === '/chat');
   const currentItem = [...allItems].sort((a, b) => b.href.length - a.href.length).find((i) =>
     i.href === location.pathname || matchPath({ path: i.href, end: false }, location.pathname)
   );
@@ -151,49 +152,70 @@ export default function RoleLayout({
 
         {desktopNavigation === 'topbar' && (
           <nav className="hidden md:flex items-center gap-1 mx-6" role="navigation" aria-label={navAriaLabel}>
-            {groups.map((group) => {
+            {groups.map((group, index) => {
               const groupActive = activeGroup?.label === group.label;
+              const topbarItems = group.items.filter((item) => item.href !== '/chat');
+              if (topbarItems.length === 0) return null;
               return (
-                <DropdownMenu key={group.label}>
-                  <DropdownMenuTrigger asChild>
+                <div key={group.label} className="contents">
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button
+                        variant="ghost"
+                        className={cn(
+                          'h-10 gap-2 rounded-lg px-3 text-sm',
+                          groupActive
+                            ? 'bg-primary/10 text-primary font-semibold'
+                            : 'text-muted-foreground hover:text-foreground'
+                        )}
+                        aria-label={`باز کردن منوی ${group.label}`}
+                      >
+                        {group.label}
+                        <ChevronDown className="h-3.5 w-3.5" />
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end" sideOffset={8} className="min-w-56 rounded-xl p-2">
+                      <DropdownMenuLabel className="px-2 pb-2 text-xs font-medium text-muted-foreground">
+                        {group.label}
+                      </DropdownMenuLabel>
+                      {topbarItems.map((item) => {
+                        const active = isItemActive(item);
+                        return (
+                          <DropdownMenuItem key={item.href} asChild>
+                            <Link
+                              to={item.href}
+                              aria-current={active ? 'page' : undefined}
+                              className={cn(
+                                'flex items-center gap-3 rounded-lg px-2 py-2.5 text-sm',
+                                active && 'bg-primary/10 text-primary font-semibold'
+                              )}
+                            >
+                              <item.icon className="h-4 w-4 shrink-0" />
+                              <span>{item.label}</span>
+                            </Link>
+                          </DropdownMenuItem>
+                        );
+                      })}
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                  {index === 0 && chatItem && (
                     <Button
                       variant="ghost"
+                      asChild
                       className={cn(
                         'h-10 gap-2 rounded-lg px-3 text-sm',
-                        groupActive
+                        isItemActive(chatItem)
                           ? 'bg-primary/10 text-primary font-semibold'
                           : 'text-muted-foreground hover:text-foreground'
                       )}
-                      aria-label={`باز کردن منوی ${group.label}`}
                     >
-                      {group.label}
-                      <ChevronDown className="h-3.5 w-3.5" />
+                      <Link to={chatItem.href} aria-current={isItemActive(chatItem) ? 'page' : undefined}>
+                        <MessageSquare className="h-4 w-4" />
+                        {chatItem.label}
+                      </Link>
                     </Button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end" sideOffset={8} className="min-w-56 rounded-xl p-2">
-                    <DropdownMenuLabel className="px-2 pb-2 text-xs font-medium text-muted-foreground">
-                      {group.label}
-                    </DropdownMenuLabel>
-                    {group.items.map((item) => {
-                      const active = isItemActive(item);
-                      return (
-                        <DropdownMenuItem key={item.href} asChild>
-                          <Link
-                            to={item.href}
-                            aria-current={active ? 'page' : undefined}
-                            className={cn(
-                              'flex items-center gap-3 rounded-lg px-2 py-2.5 text-sm',
-                              active && 'bg-primary/10 text-primary font-semibold'
-                            )}
-                          >
-                            <item.icon className="h-4 w-4 shrink-0" />
-                            <span>{item.label}</span>
-                          </Link>
-                        </DropdownMenuItem>
-                      );
-                    })}
-                  </DropdownMenuContent>
-                </DropdownMenu>
+                  )}
+                </div>
               );
             })}
           </nav>

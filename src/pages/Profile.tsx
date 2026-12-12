@@ -313,6 +313,10 @@ export default function ProfilePage() {
       className="mx-auto min-h-screen max-w-screen-2xl bg-background p-4 sm:p-6"
       dir="rtl"
     >
+      <div className="mb-4 flex justify-end">
+        <NotificationBell className="h-10 w-10 text-muted-foreground" align="end" />
+      </div>
+
       {/* Header */}
       <div className="mb-8">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -700,10 +704,6 @@ export default function ProfilePage() {
               </h3>
             </CardHeader>
             <CardContent className="space-y-2 p-4">
-              <div className="flex items-center justify-between rounded-lg px-3 py-2 text-sm text-muted-foreground hover:bg-muted">
-                <span>اعلان‌ها</span>
-                <NotificationBell className="h-9 w-9 text-muted-foreground" align="end" />
-              </div>
               <div className="flex items-center justify-between rounded-lg px-3 py-2 text-sm text-muted-foreground hover:bg-muted">
                 <span>تم نمایشی</span>
                 <ThemeToggle className="h-9 w-9 text-muted-foreground" />
