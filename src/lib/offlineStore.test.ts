@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 const mocks = vi.hoisted(() => ({
   from: vi.fn(),
   insert: vi.fn(),
+  upsert: vi.fn(),
   storageFrom: vi.fn(),
   upload: vi.fn(),
   getSession: vi.fn(),
@@ -30,8 +31,9 @@ import {
 describe('offline persistence', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    mocks.from.mockReturnValue({ insert: mocks.insert });
+    mocks.from.mockReturnValue({ insert: mocks.insert, upsert: mocks.upsert });
     mocks.insert.mockResolvedValue({ error: null });
+    mocks.upsert.mockResolvedValue({ error: null });
     mocks.storageFrom.mockReturnValue({ upload: mocks.upload });
     mocks.upload.mockResolvedValue({ error: null });
     mocks.getSession.mockImplementation(async () => {
@@ -74,6 +76,49 @@ describe('offline persistence', () => {
       submitted_by: userId,
       form_type: 'incident_report',
     }));
+  });
+
+  it('syncs role-specific profile identity details', async () => {
+    const userId = `user-${crypto.randomUUID()}`;
+    await enqueueSubmission({
+      userId,
+      kind: 'profile',
+      payload: {
+        user_id: userId,
+        full_name: 'احمد احمدی',
+        district: null,
+        district_id: null,
+        province: null,
+        province_id: null,
+        role: 'ministry_admin',
+        school_name: null,
+        school_id: null,
+        phone_number: '+93 700 000 000',
+        profile_answers: {
+          department: 'تعلیمات عمومی',
+          position: 'مدیر',
+          employee_reference: 'EMP-101',
+        },
+        is_profile_completed: true,
+        profile_completed_at: '2026-12-12T06:00:00.000Z',
+        status: 'pending_verification',
+        updated_at: '2026-12-12T06:00:00.000Z',
+      },
+    });
+
+    await syncOfflineSubmissions(userId);
+
+    expect(mocks.from).toHaveBeenCalledWith('profiles');
+    expect(mocks.upsert).toHaveBeenCalledWith(expect.objectContaining({
+      user_id: userId,
+      role: 'ministry_admin',
+      profile_answers: {
+        department: 'تعلیمات عمومی',
+        position: 'مدیر',
+        employee_reference: 'EMP-101',
+      },
+      is_profile_completed: true,
+    }), { onConflict: 'user_id' });
   });
 
   it('retains a report attachment in the outbox if the upload fails', async () => {

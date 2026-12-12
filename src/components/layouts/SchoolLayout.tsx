@@ -1,9 +1,6 @@
-import { ReactNode, useState, useEffect } from 'react';
-import { useLocation } from 'react-router-dom';
+import { ReactNode } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useTranslation } from '@/contexts/LocalizationContext';
-import { useProfileCompletion } from '@/hooks/useProfileCompletion';
-import { ProfileCompletionModal } from '@/components/ProfileCompletionModal';
 import RoleLayout, { NavGroup } from './RoleLayout';
 import { ScopeChip } from '@/components/ScopeChip';
 import {
@@ -22,17 +19,7 @@ interface SchoolLayoutProps {
 export default function SchoolLayout({ children, fullBleed = false }: SchoolLayoutProps) {
   const { t } = useTranslation();
   const { profile } = useAuth();
-  const location = useLocation();
-  const [showProfileModal, setShowProfileModal] = useState(false);
   const openCommand = () => window.dispatchEvent(new Event('open-command-palette'));
-  const { isCompleted, loading } = useProfileCompletion();
-
-  useEffect(() => {
-    const setupCompleted = localStorage.getItem('setupProfileCompleted');
-    if (!loading && !isCompleted && (location.pathname === '/school' || setupCompleted === 'true')) {
-      setShowProfileModal(true);
-    }
-  }, [isCompleted, loading, location.pathname]);
 
   const groups: NavGroup[] = [
     {
@@ -78,10 +65,6 @@ export default function SchoolLayout({ children, fullBleed = false }: SchoolLayo
       >
         {children}
       </RoleLayout>
-      <ProfileCompletionModal
-        isOpen={showProfileModal}
-        onClose={() => { setShowProfileModal(false); localStorage.removeItem('setupProfileCompleted'); }}
-      />
     </>
   );
 }

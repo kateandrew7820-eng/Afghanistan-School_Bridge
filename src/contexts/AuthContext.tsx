@@ -7,12 +7,17 @@ interface Profile {
   user_id: string;
   full_name: string | null;
   school_id: string | null;
+  district_id?: string | null;
   district: string | null;
+  province_id?: string | null;
   province: string | null;
   school_name?: string | null;
   role?: string | null;
   phone_number?: string | null;
   status?: string;
+  profile_answers?: Record<string, string> | null;
+  is_profile_completed?: boolean;
+  profile_completed_at?: string | null;
   verified_by_user_id?: string | null;
   verified_at?: string | null;
   rejection_reason?: string | null;

@@ -27,6 +27,7 @@ import {
   XCircle,
 } from 'lucide-react';
 import { getRoleLabelFA } from '@/lib/permissions';
+import { isOnboardingRole, ONBOARDING_ROLES } from '@/lib/onboardingProfile';
 import { supabase } from '@/integrations/supabase/client';
 
 type Section = 'personal' | 'security' | 'notifications' | 'settings';
@@ -304,6 +305,8 @@ export default function ProfilePage() {
   );
 
   const isEmailVerified = Boolean(user?.email_confirmed_at);
+  const profileRole = isOnboardingRole(profile?.role || '') ? profile?.role : null;
+  const roleDetails = profileRole ? ONBOARDING_ROLES[profileRole].fields : [];
 
   return (
     <div
@@ -413,6 +416,13 @@ export default function ProfilePage() {
                   <InfoItem label="ولایت" value={profile?.province} />
                   <InfoItem label="ولسوالی" value={profile?.district} />
                   <InfoItem label="وضعیت حساب" value={profile?.status || 'فعال'} />
+                  {roleDetails.map((field) => (
+                    <InfoItem
+                      key={field.name}
+                      label={field.label}
+                      value={profile?.profile_answers?.[field.name]}
+                    />
+                  ))}
                 </div>
 
                 <div className="border-t border-border pt-4">

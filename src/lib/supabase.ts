@@ -1,4 +1,5 @@
 import { supabase } from "@/integrations/supabase/client";
+import type { Database } from "@/integrations/supabase/types";
 
 export { supabase };
 
@@ -97,8 +98,18 @@ export async function getUserRole(userId: string): Promise<FetchUserRoleResponse
   }
 }
 
+type ProfileWithSchool = Database['public']['Tables']['profiles']['Row'] & {
+  schools: {
+    id: string;
+    name: string;
+    code: string | null;
+    province: string | null;
+    district: string | null;
+  } | null;
+};
+
 export interface FetchUserProfileResponse {
-  profile: any | null;
+  profile: ProfileWithSchool | null;
   error: Error | null;
 }
 
@@ -113,7 +124,7 @@ export async function getUserProfile(userId: string): Promise<FetchUserProfileRe
     // Reduces query time and allows faster redirect to dashboard
     const { data, error } = await supabase
       .from('profiles')
-      .select('id, user_id, full_name, school_id, district, province, role, status, school_name, phone_number, verified_by_user_id, verified_at, rejection_reason, schools(id, name, code, province, district)')
+      .select('id, user_id, full_name, school_id, district_id, district, province_id, province, role, status, school_name, phone_number, profile_answers, is_profile_completed, profile_completed_at, verified_by_user_id, verified_at, rejection_reason, schools(id, name, code, province, district)')
       .eq('user_id', userId)
       .single();
     
