@@ -14,8 +14,6 @@
 
 Verification: 13 tests passed; current preview build OK; public pages, demo navigation, dark mode and authenticated school dashboard checked at phone and desktop sizes with no startup exceptions or horizontal overflow.
 
-Existing issue outside this visual upgrade: the profile reminder's skip button targets the removed /afghanistan-info page; its close control allows dashboard access.
-
 # Ministry desktop visual upgrade
 - [x] Complete the ministry dashboard and national statistics styling using the supplied references.
 - [x] Repair the provinces icon/Map naming collision that prevents compilation.
