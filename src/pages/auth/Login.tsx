@@ -10,6 +10,7 @@ import { useToast } from "@/hooks/use-toast";
 import { sanitizeError } from "@/lib/sanitizeError";
 import { AuthShell } from "@/components/auth/AuthShell";
 import { PasswordField } from "@/components/auth/PasswordField";
+import { getPostAuthRoute } from "@/lib/authRouting";
 
 const emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -24,13 +25,11 @@ export default function LoginPage() {
   const [loading, setLoading] = useState(false);
   const submitGuard = useRef(false);
   const emailRef = useRef<HTMLInputElement>(null);
+  const postAuthRoute = user && !profileLoading ? getPostAuthRoute(profile, roleTier) : null;
 
   useEffect(() => {
-    if (user && roleTier && !profileLoading) {
-      if (profile?.status === "rejected" || profile?.status === "denied") return;
-      navigate(`/${roleTier === "school" ? "school" : roleTier}`, { replace: true });
-    }
-  }, [user, roleTier, profile?.status, profileLoading, navigate]);
+    if (postAuthRoute) navigate(postAuthRoute, { replace: true });
+  }, [postAuthRoute, navigate]);
 
   const onSubmit = useCallback(
     async (e: React.FormEvent) => {

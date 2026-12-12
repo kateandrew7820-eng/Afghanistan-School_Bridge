@@ -9,6 +9,7 @@ import { LocalizationProvider } from "@/contexts/LocalizationContext";
 import { ConfirmationProvider } from "@/contexts/ConfirmationContext";
 import { SmartConfirmationDialog } from "@/components/SmartConfirmationDialog";
 import { getRoleTier, type UserRole } from "@/lib/supabase";
+import { getPostAuthRoute } from "@/lib/authRouting";
 import { useVerification } from "@/hooks/useVerification";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { OfflineStatus } from "@/components/OfflineStatus";
@@ -176,26 +177,24 @@ function AppRoutes() {
     );
   }
 
-  // Get the correct dashboard route based on role tier
-  const getDashboardRoute = (): string => {
-    switch (roleTier) {
-      case 'school': return '/school';
-      case 'district': return '/district';
-      case 'province': return '/province';
-      case 'ministry': return '/ministry';
-      default: return '/login';
-    }
-  };
+  const postAuthRoute = user ? getPostAuthRoute(profile, roleTier) : null;
+
+  if (user && profileLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+      </div>
+    );
+  }
 
   return (
     <Routes>
       {/* Public Routes */}
-      <Route path="/" element={<Index />} />
+      <Route path="/" element={postAuthRoute ? <Navigate to={postAuthRoute} replace /> : <Index />} />
       <Route
         path="/login"
         element={
-          user && roleTier && profile?.status !== 'rejected' && profile?.status !== 'denied' ?
-            <Navigate to={getDashboardRoute()} replace /> : <Login />
+          postAuthRoute ? <Navigate to={postAuthRoute} replace /> : <Login />
         }
       />
 
