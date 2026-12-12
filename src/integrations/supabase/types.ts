@@ -994,8 +994,6 @@ export type Database = {
           id: string
           link: string | null
           read_at: string | null
-          source_id: string | null
-          source_type: string | null
           title: string
           type: string
           updated_at: string
@@ -1008,8 +1006,6 @@ export type Database = {
           id?: string
           link?: string | null
           read_at?: string | null
-          source_id?: string | null
-          source_type?: string | null
           title: string
           type?: string
           updated_at?: string
@@ -1021,8 +1017,6 @@ export type Database = {
           id?: string
           link?: string | null
           read_at?: string | null
-          source_id?: string | null
-          source_type?: string | null
           title?: string
           type?: string
           updated_at?: string
@@ -1077,12 +1071,7 @@ export type Database = {
           district_id: string | null
           full_name: string | null
           id: string
-          is_profile_completed: boolean
           phone_number: string | null
-          profile_answers: Json
-          profile_completed_at: string | null
-          profile_completion_skipped: boolean
-          profile_skipped_at: string | null
           province: string | null
           province_id: string | null
           rejection_reason: string | null
@@ -1102,12 +1091,7 @@ export type Database = {
           district_id?: string | null
           full_name?: string | null
           id?: string
-          is_profile_completed?: boolean
           phone_number?: string | null
-          profile_answers?: Json
-          profile_completed_at?: string | null
-          profile_completion_skipped?: boolean
-          profile_skipped_at?: string | null
           province?: string | null
           province_id?: string | null
           rejection_reason?: string | null
@@ -1126,12 +1110,7 @@ export type Database = {
           district_id?: string | null
           full_name?: string | null
           id?: string
-          is_profile_completed?: boolean
           phone_number?: string | null
-          profile_answers?: Json
-          profile_completed_at?: string | null
-          profile_completion_skipped?: boolean
-          profile_skipped_at?: string | null
           province?: string | null
           province_id?: string | null
           rejection_reason?: string | null
@@ -1257,7 +1236,6 @@ export type Database = {
           name: string
           province: string | null
           province_id: string | null
-          shift: string
           updated_at: string
         }
         ComputedFields: never
@@ -1273,7 +1251,6 @@ export type Database = {
           name: string
           province?: string | null
           province_id?: string | null
-          shift?: string
           updated_at?: string
         }
         Update: {
@@ -1288,7 +1265,6 @@ export type Database = {
           name?: string
           province?: string | null
           province_id?: string | null
-          shift?: string
           updated_at?: string
         }
         Relationships: [
