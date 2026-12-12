@@ -30,6 +30,7 @@ import {
   type OnboardingRole,
 } from '@/lib/onboardingProfile';
 import { getApproverLabel } from '@/lib/testMode';
+import { getPostAuthRoute } from '@/lib/authRouting';
 import { supabase } from '@/integrations/supabase/client';
 import type { Database } from '@/integrations/supabase/types';
 import { Alert, AlertDescription } from '@/components/ui/alert';
@@ -55,9 +56,10 @@ type FormData = {
 export default function SetupProfile() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const { user, profile, signOut } = useAuth();
+  const { user, profile, profileLoading, roleTier, signOut } = useAuth();
   const { showErrorMessage, showSuccess } = useErrorToast();
   const isQuickMode = searchParams.get('quickMode') === 'true';
+  const isEditing = searchParams.get('edit') === 'true';
 
   const initialFormData: FormData = {
     full_name: isQuickMode ? 'سازنده' : profile?.full_name || '',
@@ -87,6 +89,11 @@ export default function SetupProfile() {
   const handleSubmitRef = useRef<(event: React.FormEvent) => Promise<void>>(async () => undefined);
 
   const selectedRole = formData.role ? ONBOARDING_ROLES[formData.role] : null;
+  const hasCompletedProfile = profile?.is_profile_completed
+    || profile?.status === 'verified'
+    || profile?.status === 'approved'
+    || profile?.status === 'pending_verification'
+    || profile?.status === 'pending';
 
   const { data: masterProvinces = [] } = useQuery({
     queryKey: ['master-provinces'],
@@ -115,13 +122,12 @@ export default function SetupProfile() {
     enabled: Boolean(formData.selected_province_id),
   });
 
-  const { data: existingSchools = [] } = useQuery({
+  const { data: existingSchools = [], isError: schoolsError, isLoading: schoolsLoading } = useQuery({
     queryKey: ['schools-lookup'],
     queryFn: async () => {
       const { data, error } = await supabase
         .from('schools')
-        .select('id, name, province, district, province_id, district_id')
-        .eq('is_active', true)
+        .select('id, name, province, district, province_id, district_id, is_active')
         .order('name');
       if (error) throw error;
       return data ?? [];
@@ -141,6 +147,11 @@ export default function SetupProfile() {
     const timer = window.setTimeout(() => navigate('/pending-verification'), 500);
     return () => window.clearTimeout(timer);
   }, [navigate, queuedSubmission, submissionStatus]);
+
+  useEffect(() => {
+    if (!user || profileLoading || isQuickMode || isEditing) return;
+    if (hasCompletedProfile) navigate(getPostAuthRoute(profile, roleTier), { replace: true });
+  }, [hasCompletedProfile, isEditing, isQuickMode, navigate, profile, profileLoading, roleTier, user]);
 
   const updateField = (name: keyof Omit<FormData, 'role_fields'>, value: string | null) => {
     setFormData((current) => ({ ...current, [name]: value }));
@@ -252,7 +263,6 @@ export default function SetupProfile() {
         kind: 'profile',
         payload: profileData,
       });
-      clearDraft();
       if (queued.status !== 'synced') {
         setQueuedSubmission(queued);
         if (queued.status === 'failed') {
@@ -263,6 +273,7 @@ export default function SetupProfile() {
         return;
       }
 
+      clearDraft();
       localStorage.setItem('setupProfileCompleted', 'true');
       showSuccess(`پروفایل شما ذخیره شد. منتظر تأیید ${getApproverLabel(formData.role)} باشید.`, 'موفقیت');
       window.setTimeout(() => navigate('/pending-verification'), 500);
@@ -291,6 +302,14 @@ export default function SetupProfile() {
     return null;
   }
 
+  if (!profileLoading && !isQuickMode && !isEditing && hasCompletedProfile) {
+    return (
+      <div className="min-h-screen flex items-center justify-center" dir="rtl">
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
+      </div>
+    );
+  }
+
   const handleSignOut = async () => {
     await signOut();
     navigate('/login', { replace: true });
@@ -299,7 +318,7 @@ export default function SetupProfile() {
   const pageHeader = (
     <header className="border-b border-border/70 bg-background/85 backdrop-blur">
       <div className="container mx-auto flex items-center justify-between gap-3 px-4 py-3" dir="rtl">
-        <NavigationBackButton fallback="/" />
+        <NavigationBackButton fallback={isEditing ? '/profile' : '/'} />
         <Button variant="outline" size="sm" onClick={handleSignOut}>
           <LogOut className="ml-2 h-4 w-4" />
           خروج از حساب
@@ -372,7 +391,9 @@ export default function SetupProfile() {
               <ShieldCheck className="h-3.5 w-3.5" />
               تکمیل هویت برای تأیید حساب
             </div>
-            <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">پروفایل خود را تکمیل کنید</h1>
+            <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
+              {isEditing ? 'ویرایش پروفایل' : 'پروفایل خود را تکمیل کنید'}
+            </h1>
             <p className="mt-3 text-muted-foreground">مقام خود را انتخاب کنید؛ فیلدهای مرتبط با نقش شما نمایش داده می‌شود.</p>
           </div>
 
@@ -451,13 +472,21 @@ export default function SetupProfile() {
                               }} placeholder="جستجوی نام مکتب" disabled={isLoading} />
                               {(schoolSearch || formData.school_name) && !formData.selected_school_id && (
                                 <div className="mt-2 max-h-44 overflow-y-auto rounded-md border border-border bg-card shadow-sm">
+                                  {schoolsLoading && <p className="px-3 py-3 text-sm text-muted-foreground">در حال بارگذاری فهرست مکاتب…</p>}
                                   {filteredSchools.map((school) => (
                                     <button key={school.id} type="button" onClick={() => selectSchool(school)} className="flex w-full items-center gap-2 border-b border-border px-3 py-2 text-right text-sm last:border-0 hover:bg-muted">
                                       <Building2 className="h-4 w-4 text-primary" />
-                                      <span><strong>{school.name}</strong><small className="block text-muted-foreground">{school.district} — {school.province}</small></span>
+                                      <span>
+                                        <strong>{school.name}</strong>
+                                        <small className="block text-muted-foreground">
+                                          {school.district} — {school.province}
+                                          {school.is_active === false ? ' · در انتظار فعال‌سازی' : ''}
+                                        </small>
+                                      </span>
                                     </button>
                                   ))}
-                                  {filteredSchools.length === 0 && <p className="px-3 py-3 text-sm text-muted-foreground">مکتب مطابق پیدا نشد.</p>}
+                                  {!schoolsLoading && filteredSchools.length === 0 && <p className="px-3 py-3 text-sm text-muted-foreground">مکتب مطابق پیدا نشد.</p>}
+                                  {schoolsError && <p className="px-3 py-3 text-sm text-destructive">فهرست مکاتب بارگیری نشد. دوباره تلاش کنید.</p>}
                                 </div>
                               )}
                             </FormFieldWrapper>
@@ -527,7 +556,7 @@ export default function SetupProfile() {
                   )}
                   <Button type="submit" disabled={isLoading || !formData.role} className="w-full">
                     {isLoading ? <Loader2 className="ml-2 h-4 w-4 animate-spin" /> : <CheckCircle2 className="ml-2 h-4 w-4" />}
-                    ارسال برای تأیید
+                    {isEditing ? 'ذخیره و ارسال دوباره' : 'ارسال برای تأیید'}
                   </Button>
                   <p className="text-center text-xs text-muted-foreground">با ارسال، معلومات شما برای بررسی رسمی ثبت می‌شود.</p>
                 </CardContent>

@@ -298,7 +298,7 @@ export default function ProfilePage() {
       {
         label: 'ویرایش پروفایل',
         icon: Edit3,
-        action: () => navigate('/setup-profile'),
+        action: () => navigate('/setup-profile?edit=true'),
       },
     ],
     [homeRoute, navigate]
@@ -431,7 +431,7 @@ export default function ProfilePage() {
 
                 <div className="border-t border-border pt-4">
                   <Button
-                    onClick={() => navigate('/setup-profile')}
+                    onClick={() => navigate('/setup-profile?edit=true')}
                     variant="outline"
                     className="gap-2"
                   >

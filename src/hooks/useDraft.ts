@@ -3,10 +3,6 @@ import { deleteDraft, readDraft, writeDraft } from '@/lib/offlineStore';
 
 export type DraftSaveState = 'loading' | 'saving' | 'saved' | 'fallback' | 'error';
 
-/**
- * Persists form values to IndexedDB and migrates existing localStorage drafts.
- * Returns [value, setValue, clear, hasDraft, saveState].
- */
 export function useDraft<T extends Record<string, unknown>>(
   key: string,
   initial: T,
@@ -33,39 +29,48 @@ export function useDraft<T extends Record<string, unknown>>(
     setHasDraft(false);
 
     void (async () => {
+      let saved: T | undefined;
+      let indexedDbAvailable = true;
       try {
-        const saved = await readDraft<T>(storageKey);
-        if (cancelled) return;
+        saved = await readDraft<T>(storageKey);
+      } catch (error) {
+        indexedDbAvailable = false;
+        console.warn('IndexedDB drafts are unavailable; trying browser storage:', error);
+      }
+      if (cancelled) return;
 
-        if (saved) {
-          if (revisionRef.current === 0) setStoredValue({ ...initialValue.current, ...saved });
-          setHasDraft(true);
-        } else {
-          let sourceKey = storageKey;
-          let legacy = localStorage.getItem(storageKey);
-          if (!legacy && legacyStorageKey !== storageKey) {
-            sourceKey = legacyStorageKey;
-            legacy = localStorage.getItem(legacyStorageKey);
-          }
-          if (legacy) {
+      if (saved) {
+        if (revisionRef.current === 0) setStoredValue({ ...initialValue.current, ...saved });
+        setHasDraft(true);
+      } else {
+        let legacy = localStorage.getItem(storageKey);
+        if (!legacy && legacyStorageKey !== storageKey) {
+          legacy = localStorage.getItem(legacyStorageKey);
+        }
+        if (legacy) {
+          try {
             const parsed = JSON.parse(legacy) as Partial<T>;
             if (revisionRef.current === 0) setStoredValue({ ...initialValue.current, ...parsed });
             setHasDraft(true);
-            await writeDraft(storageKey, { ...initialValue.current, ...parsed });
-            localStorage.removeItem(sourceKey);
+            await writeDraft(storageKey, { ...initialValue.current, ...parsed }).catch((error) => {
+              console.warn('Could not migrate the browser draft to IndexedDB:', error);
+            });
+          } catch (error) {
+            console.warn('Could not parse the saved browser draft:', error);
           }
         }
-        if (!cancelled) {
-          readyKey.current = storageKey;
-          setSaveState('saved');
-        }
-      } catch (error) {
-        if (cancelled) return;
-        console.error('Could not load the saved form draft:', error);
-        readyKey.current = storageKey;
-        setSaveState('error');
       }
-    })();
+
+      if (!cancelled) {
+        readyKey.current = storageKey;
+        setSaveState(!indexedDbAvailable && localStorage.getItem(storageKey) ? 'fallback' : 'saved');
+      }
+    })().catch((error) => {
+      if (cancelled) return;
+      console.error('Could not load the saved form draft:', error);
+      readyKey.current = storageKey;
+      setSaveState('error');
+    });
 
     return () => { cancelled = true; };
   }, [legacyStorageKey, storageKey]);
@@ -81,29 +86,31 @@ export function useDraft<T extends Record<string, unknown>>(
 
     let cancelled = false;
     setSaveState('saving');
+    let browserSaved = false;
+    if (!containsBlob(value)) {
+      try {
+        localStorage.setItem(storageKey, JSON.stringify(value));
+        browserSaved = true;
+      } catch (error) {
+        console.warn('Could not save the draft to browser storage:', error);
+      }
+    }
+
     void writeDraft(storageKey, value).then(() => {
       if (cancelled) return;
       setHasDraft(true);
       setSaveState('saved');
-      try {
-        localStorage.removeItem(storageKey);
-      } catch (error) {
-        console.warn('Could not remove the migrated form draft from localStorage:', error);
-      }
     }).catch((error: unknown) => {
       if (cancelled) return;
       console.error('Could not save the form draft in IndexedDB:', error);
       if (containsBlob(value)) {
-        console.error('The file attachment cannot be safely saved without IndexedDB.');
         setSaveState('error');
         return;
       }
-      try {
-        localStorage.setItem(storageKey, JSON.stringify(value));
+      if (browserSaved) {
         setHasDraft(true);
         setSaveState('fallback');
-      } catch (fallbackError) {
-        console.error('Could not save the form draft in browser storage:', fallbackError);
+      } else {
         setSaveState('error');
       }
     });
@@ -116,12 +123,12 @@ export function useDraft<T extends Record<string, unknown>>(
     setHasDraft(false);
     revisionRef.current = 0;
     setRevision(0);
+    try {
+      localStorage.removeItem(storageKey);
+    } catch (error) {
+      console.warn('Could not remove the saved browser draft:', error);
+    }
     void deleteDraft(storageKey).then(() => {
-      try {
-        localStorage.removeItem(storageKey);
-      } catch (error) {
-        console.warn('Could not remove the saved form draft from localStorage:', error);
-      }
       setSaveState('saved');
     }).catch((error: unknown) => {
       console.error('Could not clear the saved form draft:', error);
