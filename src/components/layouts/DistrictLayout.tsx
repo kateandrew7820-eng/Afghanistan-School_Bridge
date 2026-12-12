@@ -5,7 +5,7 @@ import RoleLayout, { NavGroup } from './RoleLayout';
 import { ScopeChip } from '@/components/ScopeChip';
 import {
   LayoutDashboard, Bell, FileDown, Calendar, MessageSquare,
-  School, Inbox, MapPin,
+  School, Inbox, MapPin, UserCheck,
 } from 'lucide-react';
 
 
@@ -25,6 +25,7 @@ export default function DistrictLayout({ children, fullBleed = false }: Props) {
       items: [
         { href: '/district', icon: LayoutDashboard, label: t('navigation.dashboard') },
         { href: '/district/inbox', icon: Inbox, label: 'صندوق تأیید' },
+        { href: '/district/profile-reviews', icon: UserCheck, label: 'تأیید کاربران' },
         { href: '/chat', icon: MessageSquare, label: 'گفتگو' },
       ],
     },

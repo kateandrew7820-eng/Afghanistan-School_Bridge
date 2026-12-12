@@ -1,5 +1,14 @@
 import { useNavigate } from 'react-router-dom';
-import { Bell, CheckCheck } from 'lucide-react';
+import {
+  AlertCircle,
+  Bell,
+  CheckCheck,
+  ClipboardCheck,
+  Loader2,
+  Megaphone,
+  MessageSquare,
+  UserPlus,
+} from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { useNotifications, type AppNotification } from '@/hooks/useNotifications';
@@ -23,11 +32,19 @@ interface Props {
 
 export function NotificationBell({ className, align = 'end' }: Props) {
   const navigate = useNavigate();
-  const { notifications, unreadCount, markAsRead, markAllRead } = useNotifications();
+  const { notifications, unreadCount, loading, error, markAsRead, markAllRead, reload } = useNotifications();
 
   const handleClick = async (n: AppNotification) => {
     if (!n.read_at) await markAsRead(n.id);
     if (n.link) navigate(n.link);
+  };
+
+  const NotificationIcon = ({ type }: { type: string }) => {
+    if (type.startsWith('chat')) return <MessageSquare className="h-4 w-4" />;
+    if (type.startsWith('profile')) return <UserPlus className="h-4 w-4" />;
+    if (type.startsWith('submission')) return <ClipboardCheck className="h-4 w-4" />;
+    if (type === 'announcement' || type === 'deadline') return <Megaphone className="h-4 w-4" />;
+    return <Bell className="h-4 w-4" />;
   };
 
   return (
@@ -48,7 +65,7 @@ export function NotificationBell({ className, align = 'end' }: Props) {
           )}
         </Button>
       </PopoverTrigger>
-      <PopoverContent align={align} className="w-80 p-0" dir="rtl">
+      <PopoverContent align={align} className="w-[min(22rem,calc(100vw-2rem))] p-0" dir="rtl">
         <div className="flex items-center justify-between px-4 py-3 border-b">
           <h3 className="text-sm font-semibold">اعلان‌ها</h3>
           {unreadCount > 0 && (
@@ -59,9 +76,28 @@ export function NotificationBell({ className, align = 'end' }: Props) {
           )}
         </div>
         <div className="max-h-96 overflow-y-auto">
-          {notifications.length === 0 && (
+          {loading && notifications.length === 0 && (
+            <div className="flex items-center justify-center gap-2 px-4 py-8 text-sm text-muted-foreground">
+              <Loader2 className="h-4 w-4 animate-spin" />
+              در حال بارگذاری اعلان‌ها…
+            </div>
+          )}
+          {error && (
+            <div className="m-3 rounded-lg border border-destructive/20 bg-destructive/10 p-3 text-sm text-destructive" role="alert">
+              <div className="flex items-start gap-2">
+                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+                <div>
+                  <p>{error}</p>
+                  <Button variant="link" size="sm" className="h-auto p-0 text-destructive" onClick={() => void reload()}>
+                    تلاش دوباره
+                  </Button>
+                </div>
+              </div>
+            </div>
+          )}
+          {!loading && !error && notifications.length === 0 && (
             <div className="px-4 py-8 text-center text-sm text-muted-foreground">
-              No notifications
+              هنوز اعلان جدیدی ندارید
             </div>
           )}
           {notifications.length > 0 && notifications.map((n) => (
@@ -74,11 +110,19 @@ export function NotificationBell({ className, align = 'end' }: Props) {
                 )}
               >
                 <div className="flex items-start gap-2">
-                  {!n.read_at && (
-                    <span className="mt-1.5 h-2 w-2 rounded-full bg-primary flex-shrink-0" />
-                  )}
+                  <span
+                    className={cn(
+                      'mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg',
+                      n.read_at ? 'bg-muted text-muted-foreground' : 'bg-primary/10 text-primary'
+                    )}
+                  >
+                    <NotificationIcon type={n.type} />
+                  </span>
                   <div className="flex-1 min-w-0">
-                    <p className="text-sm font-medium leading-tight">{n.title}</p>
+                    <div className="flex items-start gap-2">
+                      <p className="min-w-0 flex-1 text-sm font-medium leading-tight">{n.title}</p>
+                      {!n.read_at && <span className="mt-1 h-2 w-2 shrink-0 rounded-full bg-primary" />}
+                    </div>
                     {n.body && (
                       <p className="text-xs text-muted-foreground mt-1 line-clamp-2">{n.body}</p>
                     )}

@@ -15,6 +15,14 @@ const APPROVER_ROUTING: Record<string, { email: string; label: string }> = {
   ministry_admin: { email: 'masoudsalik2024@gmail.com', label: 'مالک پلتفرم' },
 };
 
+const APPROVER_ROLE: Record<string, string[]> = {
+  student: ['teacher'],
+  teacher: ['principal'],
+  principal: ['district_admin'],
+  district_admin: ['province_admin'],
+  province_admin: ['ministry_admin', 'admin'],
+};
+
 const APP_URL = 'https://schoolbridge-afg.lovable.app';
 
 function faDate(d: Date): string {
@@ -40,6 +48,54 @@ function roleLabel(role: string): string {
       ministry_admin: 'وزیر معارف',
     }[role] ?? role
   );
+}
+
+async function resolveApprover(
+  admin: ReturnType<typeof createClient>,
+  profile: {
+    role: string;
+    school_id?: string | null;
+    district?: string | null;
+    province?: string | null;
+  },
+): Promise<{ email: string; label: string }> {
+  const fallback = APPROVER_ROUTING[profile.role] ?? APPROVER_ROUTING.teacher;
+  const roles = APPROVER_ROLE[profile.role];
+  if (!roles) return fallback;
+  if (
+    (profile.role === 'student' || profile.role === 'teacher') && !profile.school_id
+    || profile.role === 'principal' && !profile.district
+    || profile.role === 'district_admin' && !profile.province
+  ) {
+    return fallback;
+  }
+
+  let query = admin
+    .from('profiles')
+    .select('user_id')
+    .eq('status', 'verified')
+    .in('role', roles);
+
+  if (profile.role === 'student' || profile.role === 'teacher') {
+    query = query.eq('school_id', profile.school_id);
+  } else if (profile.role === 'principal') {
+    query = query.eq('district', profile.district);
+  } else if (profile.role === 'district_admin') {
+    query = query.eq('province', profile.province);
+  }
+
+  const { data: candidates } = await query.limit(10);
+  if (!candidates?.length) return fallback;
+
+  const { data: accounts } = await admin.auth.admin.listUsers({ page: 1, perPage: 1000 });
+  const candidateIds = new Set(candidates.map((candidate) => candidate.user_id));
+  const account = accounts?.users.find((item) => candidateIds.has(item.id) && item.email);
+  if (!account?.email) return fallback;
+
+  return {
+    email: account.email,
+    label: APPROVER_ROUTING[roles[0]]?.label ?? fallback.label,
+  };
 }
 
 function buildEmailHtml(params: {
@@ -196,7 +252,7 @@ Deno.serve(async (req) => {
     // Load profile
     const { data: profile } = await admin
       .from('profiles')
-      .select('full_name, role, school_name, district, province, phone_number')
+      .select('full_name, role, school_id, school_name, district, province, phone_number')
       .eq('user_id', user.id)
       .maybeSingle();
 
@@ -217,7 +273,7 @@ Deno.serve(async (req) => {
       .limit(1)
       .maybeSingle();
 
-    const approver = APPROVER_ROUTING[profile.role] ?? APPROVER_ROUTING.teacher;
+    const approver = await resolveApprover(admin, profile);
 
     let record = existing;
     if (!record) {

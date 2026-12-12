@@ -31,6 +31,7 @@ const HelpPage = lazy(() => import("./pages/Help"));
 const RoadmapPage = lazy(() => import("./pages/Roadmap"));
 const OwnerAccessPage = lazy(() => import("./pages/OwnerAccessPage"));
 const ProfilePage = lazy(() => import("./pages/Profile"));
+const ProfileReviews = lazy(() => import("./pages/ProfileReviews"));
 
 // Lazy load heavy pages for better performance
 const Demo = lazy(() => import("./pages/Demo"));
@@ -263,6 +264,11 @@ function AppRoutes() {
           <SchoolLayout><Suspense fallback={<LoadingFallback />}><SchoolAcademicInsights /></Suspense></SchoolLayout>
         </ProtectedRoute>
       } />
+      <Route path="/school/profile-reviews" element={
+        <ProtectedRoute allowedTier="school">
+          <SchoolLayout><Suspense fallback={<LoadingFallback />}><ProfileReviews /></Suspense></SchoolLayout>
+        </ProtectedRoute>
+      } />
       <Route path="/school/students/:id" element={
         <ProtectedRoute allowedTier="school">
           <SchoolLayout><Suspense fallback={<LoadingFallback />}><SchoolStudentProfile /></Suspense></SchoolLayout>
@@ -279,6 +285,11 @@ function AppRoutes() {
       <Route path="/district/inbox" element={
         <ProtectedRoute allowedTier="district">
           <DistrictLayout><Suspense fallback={<LoadingFallback />}><DistrictInbox /></Suspense></DistrictLayout>
+        </ProtectedRoute>
+      } />
+      <Route path="/district/profile-reviews" element={
+        <ProtectedRoute allowedTier="district">
+          <DistrictLayout><Suspense fallback={<LoadingFallback />}><ProfileReviews /></Suspense></DistrictLayout>
         </ProtectedRoute>
       } />
       <Route path="/district/submissions" element={<Navigate to="/district/inbox" replace />} />
@@ -326,6 +337,11 @@ function AppRoutes() {
           <ProvinceLayout><Suspense fallback={<LoadingFallback />}><ProvinceInbox /></Suspense></ProvinceLayout>
         </ProtectedRoute>
       } />
+      <Route path="/province/profile-reviews" element={
+        <ProtectedRoute allowedTier="province">
+          <ProvinceLayout><Suspense fallback={<LoadingFallback />}><ProfileReviews /></Suspense></ProvinceLayout>
+        </ProtectedRoute>
+      } />
       <Route path="/province/submissions" element={<Navigate to="/province/inbox" replace />} />
       <Route path="/province/schools" element={
         <ProtectedRoute allowedTier="province">
@@ -367,6 +383,11 @@ function AppRoutes() {
       <Route path="/ministry/inbox" element={
         <ProtectedRoute allowedTier="ministry">
           <MinistryLayout><Suspense fallback={<LoadingFallback />}><MinistryInbox /></Suspense></MinistryLayout>
+        </ProtectedRoute>
+      } />
+      <Route path="/ministry/profile-reviews" element={
+        <ProtectedRoute allowedTier="ministry">
+          <MinistryLayout><Suspense fallback={<LoadingFallback />}><ProfileReviews /></Suspense></MinistryLayout>
         </ProtectedRoute>
       } />
       <Route path="/ministry/submissions" element={<Navigate to="/ministry/inbox" replace />} />

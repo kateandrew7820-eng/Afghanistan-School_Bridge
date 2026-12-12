@@ -4,7 +4,7 @@ import { useTranslation } from '@/contexts/LocalizationContext';
 import RoleLayout, { NavGroup } from './RoleLayout';
 import {
   LayoutDashboard, Inbox, Bell, FileDown,
-  School, Map, Users, TrendingUp, Download, Building2, MessageSquare,
+  School, Map, Users, TrendingUp, Download, Building2, MessageSquare, UserCheck,
 } from 'lucide-react';
 
 
@@ -23,6 +23,7 @@ export default function MinistryLayout({ children, fullBleed = false }: Props) {
       items: [
         { href: '/ministry', icon: LayoutDashboard, label: t('navigation.dashboard') },
         { href: '/ministry/inbox', icon: Inbox, label: 'صندوق تأیید' },
+        { href: '/ministry/profile-reviews', icon: UserCheck, label: 'تأیید کاربران' },
         { href: '/chat', icon: MessageSquare, label: 'گفتگو' },
       ],
     },

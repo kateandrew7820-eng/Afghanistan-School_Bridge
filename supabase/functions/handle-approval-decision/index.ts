@@ -1,15 +1,5 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.1';
 
-const DASHBOARD_ROUTES: Record<string, string> = {
-  student: '/school',
-  teacher: '/school',
-  principal: '/school',
-  district_admin: '/district',
-  province_admin: '/province',
-  admin: '/ministry',
-  ministry_admin: '/ministry',
-};
-
 function htmlPage(opts: { title: string; message: string; color: string; icon: string }): Response {
   const html = `<!doctype html>
 <html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${opts.title}</title>
@@ -75,7 +65,6 @@ Deno.serve(async (req) => {
       });
     }
 
-    const dashboardRoute = DASHBOARD_ROUTES[reqRow.applicant_role] ?? '/school';
     const newStatus = action === 'accept' ? 'approved' : action === 'deny' ? 'denied' : 'delayed';
 
     // Update approval request
@@ -109,33 +98,17 @@ Deno.serve(async (req) => {
         .eq('user_id', reqRow.applicant_user_id);
     }
 
-    // Create in-app notification for the applicant
-    const notif =
-      action === 'accept'
-        ? {
-            title: '✅ حساب شما تأیید شد',
-            body: `تبریک ${reqRow.applicant_full_name ?? ''}! حساب شما توسط ${reqRow.approver_label} تأیید شد. برای ورود به دشبورد کلیک کنید.`,
-            type: 'approval_approved',
-            link: dashboardRoute,
-          }
-        : action === 'deny'
-        ? {
-            title: '❌ حساب شما تأیید نشد',
-            body: `متأسفانه توسط ${reqRow.approver_label} تأیید نشدید. لطفاً با معلومات دقیق دوباره تلاش کنید.`,
-            type: 'approval_denied',
-            link: '/setup-profile',
-          }
-        : {
-            title: '⏳ بررسی درخواست شما به تأخیر افتاده',
-            body: `${reqRow.approver_label} بررسی درخواست شما را به تأخیر انداخته است. لطفاً بعداً دوباره بررسی کنید.`,
-            type: 'approval_delayed',
-            link: '/pending-verification',
-          };
-
-    await admin.from('notifications').insert({
-      user_id: reqRow.applicant_user_id,
-      ...notif,
-    });
+    if (action === 'delay') {
+      await admin.from('notifications').insert({
+        user_id: reqRow.applicant_user_id,
+        title: 'بررسی درخواست شما به تأخیر افتاد',
+        body: `${reqRow.approver_label} بررسی درخواست شما را به تأخیر انداخته است. لطفاً بعداً دوباره بررسی کنید.`,
+        type: 'approval_delayed',
+        link: '/pending-verification',
+        source_type: 'approval_request',
+        source_id: reqRow.id,
+      });
+    }
 
     if (action === 'accept') {
       return htmlPage({

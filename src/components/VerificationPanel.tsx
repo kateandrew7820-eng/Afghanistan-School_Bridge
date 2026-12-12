@@ -29,6 +29,7 @@ export interface VerificationPanelProps {
   filterDistrict?: string;
   filterProvince?: string;
   limit?: number;
+  focusUserId?: string | null;
 }
 
 export function VerificationPanel({
@@ -36,6 +37,7 @@ export function VerificationPanel({
   filterDistrict,
   filterProvince,
   limit = 10,
+  focusUserId,
 }: VerificationPanelProps) {
   const { toast } = useToast();
 
@@ -72,6 +74,17 @@ export function VerificationPanel({
   useEffect(() => {
     void fetchPendingUsers();
   }, [fetchPendingUsers]);
+
+  useEffect(() => {
+    if (!focusUserId || loading) return;
+    const element = document.getElementById(`profile-review-${focusUserId}`);
+    if (!element) return;
+    const timer = window.setTimeout(() => {
+      element.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      element.focus({ preventScroll: true });
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, [focusUserId, loading, pendingUsers]);
 
   /**
    * 🚧 TEMPORARY TEST MODE: Approval by global confirmer
@@ -205,7 +218,12 @@ export function VerificationPanel({
           const isExpired = isPendingExpired(pendingUser.created_at);
           
           return (
-            <div key={pendingUser.id} className={`border rounded-lg p-4 space-y-3 ${isExpired ? 'border-destructive/20 bg-destructive/10/50' : ''}`}>
+            <div
+              key={pendingUser.id}
+              id={`profile-review-${pendingUser.user_id}`}
+              tabIndex={-1}
+              className={`border rounded-lg p-4 space-y-3 transition-shadow ${isExpired ? 'border-destructive/20 bg-destructive/10/50' : ''} ${focusUserId === pendingUser.user_id ? 'ring-2 ring-primary/40' : ''}`}
+            >
               {/* User Info */}
               <div className="flex items-start justify-between">
                 <div className="flex-1">

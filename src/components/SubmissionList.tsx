@@ -27,6 +27,7 @@ interface SubmissionListProps {
   onReject?: (id: string, type: string, reason?: string) => void;
   actionLoading?: boolean;
   showHeader?: boolean;
+  focusSubmissionId?: string | null;
 }
 
 export function SubmissionList({
@@ -39,6 +40,7 @@ export function SubmissionList({
   onReject,
   actionLoading = false,
   showHeader = true,
+  focusSubmissionId,
 }: SubmissionListProps) {
   const tableMap: Record<string, string> = {
     statistics: 'statistics_submissions',
@@ -78,7 +80,12 @@ export function SubmissionList({
           ) : (
             <div className="space-y-2">
               {submissions.map((s) => (
-                <div key={s.id} className="flex justify-between items-center p-3 rounded-xl border hover:bg-muted/50 transition">
+                <div
+                  key={s.id}
+                  id={`submission-${s.id}`}
+                  tabIndex={-1}
+                  className={`flex justify-between items-center p-3 rounded-xl border hover:bg-muted/50 transition ${focusSubmissionId === s.id ? 'ring-2 ring-primary/40' : ''}`}
+                >
                   <div>
                     <p className="text-sm font-medium">{TYPE_LABELS[s.type] ?? s.type}</p>
                     <p className="text-xs text-muted-foreground">{s.district ?? s.province ?? ''}</p>

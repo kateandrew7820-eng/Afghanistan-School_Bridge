@@ -5,7 +5,7 @@ import RoleLayout, { NavGroup } from './RoleLayout';
 import { ScopeChip } from '@/components/ScopeChip';
 import {
   LayoutDashboard, Send, MessageSquare,
-  Bell, FileDown, Calendar, School, Users,
+  Bell, FileDown, Calendar, School, Users, UserCheck,
 } from 'lucide-react';
 import { ChartBar } from 'lucide-react';
 
@@ -28,6 +28,7 @@ export default function SchoolLayout({ children, fullBleed = false }: SchoolLayo
         { href: '/school', icon: LayoutDashboard, label: t('navigation.dashboard') },
         { href: '/school/submit', icon: Send, label: 'ارسال اطلاعات' },
         { href: '/school/students', icon: Users, label: 'شاگردان' },
+        { href: '/school/profile-reviews', icon: UserCheck, label: 'تأیید کاربران' },
         { href: '/chat', icon: MessageSquare, label: 'گفتگو' },
       ],
     },

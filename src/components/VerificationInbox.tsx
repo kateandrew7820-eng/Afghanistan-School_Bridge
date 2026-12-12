@@ -1,5 +1,5 @@
 import { SubmissionPagination } from '@/components/SubmissionPagination';
-import { ReactNode, useMemo } from 'react';
+import { ReactNode, useEffect, useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useSubmissions } from '@/hooks/useSubmissions';
 import { useSubmissionActions } from '@/hooks/useSubmissionActions';
@@ -36,6 +36,7 @@ export function VerificationInbox({ title, subtitle, icon, scope, canAct = true 
   const status = params.get('status') ?? 'pending';
   const type = params.get('type') ?? 'all';
   const q = params.get('q') ?? '';
+  const focusSubmissionId = params.get('submission');
 
   const update = (key: string, value: string) => {
     const p = new URLSearchParams(params);
@@ -47,7 +48,18 @@ export function VerificationInbox({ title, subtitle, icon, scope, canAct = true 
   const pagination = useSubmissions({ ...scope, status, type, search: q,
     stage: status === 'pending' ? actorStage : null });
   const { data, loading } = pagination;
-  const filtered = data?.submissions ?? [];
+  const filtered = useMemo(() => data?.submissions ?? [], [data?.submissions]);
+
+  useEffect(() => {
+    if (!focusSubmissionId || loading) return;
+    const element = document.getElementById(`submission-${focusSubmissionId}`);
+    if (!element) return;
+    const timer = window.setTimeout(() => {
+      element.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      element.focus({ preventScroll: true });
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, [focusSubmissionId, loading, filtered]);
 
   return (
     <div className="space-y-6">
@@ -107,6 +119,7 @@ export function VerificationInbox({ title, subtitle, icon, scope, canAct = true 
         onApprove={canAct ? approve : undefined}
         onReject={canAct ? reject : undefined}
         actionLoading={isUpdating}
+        focusSubmissionId={focusSubmissionId}
       />
       <SubmissionPagination {...pagination} />
     </div>

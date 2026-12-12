@@ -62,6 +62,7 @@ export function getVerificationQueueFilter(adminRole: string): string | null {
     'district_admin': 'principal',
     'province_admin': 'district_admin',
     'ministry_admin': 'province_admin',
+    'admin': 'province_admin',
   };
 
   return filterMap[adminRole] || null;

@@ -5,7 +5,7 @@ import RoleLayout, { NavGroup } from './RoleLayout';
 import { ScopeChip } from '@/components/ScopeChip';
 import {
   LayoutDashboard, Inbox, Bell, FileDown, Calendar, MessageSquare,
-  MapPin, TrendingUp, Building2,
+  MapPin, TrendingUp, Building2, UserCheck,
 } from 'lucide-react';
 
 
@@ -25,6 +25,7 @@ export default function ProvinceLayout({ children, fullBleed = false }: Props) {
       items: [
         { href: '/province', icon: LayoutDashboard, label: t('navigation.dashboard') },
         { href: '/province/inbox', icon: Inbox, label: 'صندوق تأیید' },
+        { href: '/province/profile-reviews', icon: UserCheck, label: 'تأیید کاربران' },
         { href: '/chat', icon: MessageSquare, label: 'گفتگو' },
       ],
     },

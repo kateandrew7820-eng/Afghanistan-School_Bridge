@@ -994,6 +994,8 @@ export type Database = {
           id: string
           link: string | null
           read_at: string | null
+          source_id: string | null
+          source_type: string | null
           title: string
           type: string
           updated_at: string
@@ -1006,6 +1008,8 @@ export type Database = {
           id?: string
           link?: string | null
           read_at?: string | null
+          source_id?: string | null
+          source_type?: string | null
           title: string
           type?: string
           updated_at?: string
@@ -1017,6 +1021,8 @@ export type Database = {
           id?: string
           link?: string | null
           read_at?: string | null
+          source_id?: string | null
+          source_type?: string | null
           title?: string
           type?: string
           updated_at?: string

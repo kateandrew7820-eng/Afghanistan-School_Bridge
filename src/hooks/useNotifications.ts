@@ -9,6 +9,8 @@ export interface AppNotification {
   body: string | null;
   type: string;
   link: string | null;
+  source_type: string | null;
+  source_id: string | null;
   read_at: string | null;
   created_at: string;
 }
@@ -17,6 +19,7 @@ export function useNotifications() {
   const { user } = useAuth();
   const [notifications, setNotifications] = useState<AppNotification[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     if (!user) {
@@ -25,13 +28,19 @@ export function useNotifications() {
       return;
     }
     setLoading(true);
+    setError(null);
     const { data, error } = await supabase
       .from('notifications')
       .select('*')
       .eq('user_id', user.id)
       .order('created_at', { ascending: false })
       .limit(20);
-    if (!error && data) setNotifications(data as AppNotification[]);
+    if (error) {
+      setError('اعلان‌ها بارگذاری نشدند. دوباره تلاش کنید.');
+      setNotifications([]);
+    } else {
+      setNotifications(data as AppNotification[]);
+    }
     setLoading(false);
   }, [user]);
 
@@ -66,18 +75,28 @@ export function useNotifications() {
   }, [user]);
 
   const markAsRead = useCallback(async (id: string) => {
+    const previous = notifications.find((notification) => notification.id === id)?.read_at;
     setNotifications((prev) => prev.map((n) => (n.id === id ? { ...n, read_at: new Date().toISOString() } : n)));
-    await supabase.from('notifications').update({ read_at: new Date().toISOString() }).eq('id', id);
-  }, []);
+    const { error } = await supabase.from('notifications').update({ read_at: new Date().toISOString() }).eq('id', id);
+    if (error) {
+      setNotifications((prev) => prev.map((n) => (n.id === id ? { ...n, read_at: previous ?? null } : n)));
+      setError('اعلان خوانده‌شده ثبت نشد.');
+    }
+  }, [notifications]);
 
   const markAllRead = useCallback(async () => {
     if (!user) return;
     const now = new Date().toISOString();
+    const previous = notifications;
     setNotifications((prev) => prev.map((n) => (n.read_at ? n : { ...n, read_at: now })));
-    await supabase.from('notifications').update({ read_at: now }).eq('user_id', user.id).is('read_at', null);
-  }, [user]);
+    const { error } = await supabase.from('notifications').update({ read_at: now }).eq('user_id', user.id).is('read_at', null);
+    if (error) {
+      setNotifications(previous);
+      setError('اعلان‌ها خوانده‌شده ثبت نشدند.');
+    }
+  }, [notifications, user]);
 
   const unreadCount = notifications.filter((n) => !n.read_at).length;
 
-  return { notifications, unreadCount, loading, markAsRead, markAllRead, reload: load };
+  return { notifications, unreadCount, loading, error, markAsRead, markAllRead, reload: load };
 }
