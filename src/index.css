@@ -52,6 +52,39 @@
     --shadow-elegant: 0 1px 2px hsl(30 20% 20% / 0.04), 0 4px 14px -6px hsl(30 25% 20% / 0.12);
   }
 
+  @media print {
+    @page {
+      size: A4;
+      margin: 14mm;
+    }
+
+    body {
+      background: var(--background) !important;
+      color: var(--foreground) !important;
+    }
+
+    .role-content,
+    .role-content main {
+      margin: 0 !important;
+      padding: 0 !important;
+    }
+
+    header[role='banner'],
+    .mobile-dock,
+    .print\\:hidden {
+      display: none !important;
+    }
+
+    .print\\:block {
+      display: block !important;
+    }
+
+    .print\\:block {
+      border: 1px solid var(--border) !important;
+      box-shadow: none !important;
+    }
+  }
+
   .dark {
     --background: 180 12% 8%;
     --foreground: 180 10% 94%;

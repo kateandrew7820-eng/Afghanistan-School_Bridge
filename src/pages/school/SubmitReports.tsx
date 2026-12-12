@@ -1,6 +1,8 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { sanitizeError } from '@/lib/sanitizeError';
 import { useAuth } from '@/contexts/AuthContext';
+import { supabase } from '@/integrations/supabase/client';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -20,9 +22,12 @@ import NavigationBackButton from '@/components/NavigationBackButton';
 
 export default function SubmitReports() {
   const { user, profile, isDemoMode } = useAuth();
+  const [searchParams] = useSearchParams();
+  const editId = searchParams.get('edit');
   const { showErrorMessage, showSuccess } = useErrorToast();
   
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [editLoading, setEditLoading] = useState(Boolean(editId));
   const [submitted, setSubmitted] = useState(false);
   const [queuedSubmission, setQueuedSubmission] = useState<QueuedSubmissionResult | null>(null);
   const submissionStatus = useOfflineSubmissionStatus(queuedSubmission);
@@ -34,6 +39,32 @@ export default function SubmitReports() {
   const selectedFile = formData.file;
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [touched, setTouched] = useState<Record<string, boolean>>({});
+
+  useEffect(() => {
+    if (!editId || !profile?.school_id) return;
+    let active = true;
+    setEditLoading(true);
+    void supabase
+      .from('report_submissions')
+      .select('title, description')
+      .eq('id', editId)
+      .eq('school_id', profile.school_id)
+      .eq('status', 'rejected')
+      .maybeSingle()
+      .then(({ data, error }) => {
+        if (!active) return;
+        if (error) {
+          console.error('Could not load rejected report:', error);
+          showErrorMessage('اطلاعات گزارش مستردشده بارگیری نشد.', 'خطا');
+          return;
+        }
+        if (data) setFormData({ title: data.title, description: data.description ?? '', file: null });
+      })
+      .finally(() => {
+        if (active) setEditLoading(false);
+      });
+    return () => { active = false; };
+  }, [editId, profile?.school_id, setFormData, showErrorMessage]);
 
   const ALLOWED_FILE_TYPES = ['application/pdf', 'application/msword', 
     'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
@@ -92,6 +123,7 @@ export default function SubmitReports() {
           userId: user.id,
           kind: 'report',
           payload: {
+            submission_id: editId || undefined,
             school_id: profile.school_id,
             submitted_by: user.id,
             title: formData.title,
@@ -212,11 +244,11 @@ export default function SubmitReports() {
               />
             </div>
 
-            <Button type="submit" className="w-full" disabled={isSubmitting || !selectedFile}>
+            <Button type="submit" className="w-full" disabled={isSubmitting || editLoading || !selectedFile}>
               {isSubmitting ? (
                 <><Loader2 className="mr-2 h-4 w-4 animate-spin" />در حال ارسال...</>
               ) : (
-                <><Upload className="mr-2 h-4 w-4" />ارسال گزارش</>
+                <><Upload className="mr-2 h-4 w-4" />{editId ? 'تصحیح و ارسال مجدد' : 'ارسال گزارش'}</>
               )}
             </Button>
           </form>

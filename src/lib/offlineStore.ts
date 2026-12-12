@@ -245,20 +245,26 @@ async function sendSubmission(entry: OfflineSubmission): Promise<void> {
     if (!isStringRecord(formData)) {
       throw new InvalidOfflineSubmissionError('The queued form data is invalid.');
     }
-    const { error } = await supabase.from('form_submissions').insert({
-      id: entry.id,
+    const submissionId = typeof entry.payload.submission_id === 'string' ? entry.payload.submission_id : entry.id;
+    const { error } = await supabase.from('form_submissions').upsert({
+      id: submissionId,
       school_id: requiredString(entry.payload, 'school_id'),
       submitted_by: requiredString(entry.payload, 'submitted_by'),
       form_type: requiredString(entry.payload, 'form_type'),
       form_data: formData,
-    });
+      status: 'pending',
+      rejection_reason: null,
+      current_stage: 'district',
+      updated_at: new Date().toISOString(),
+    }, { onConflict: 'id' });
     if (error && error.code !== '23505') throw error;
     return;
   }
 
   if (entry.kind === 'statistics') {
-    const { error } = await supabase.from('statistics_submissions').insert({
-      id: entry.id,
+    const submissionId = typeof entry.payload.submission_id === 'string' ? entry.payload.submission_id : entry.id;
+    const { error } = await supabase.from('statistics_submissions').upsert({
+      id: submissionId,
       school_id: requiredString(entry.payload, 'school_id'),
       submitted_by: requiredString(entry.payload, 'submitted_by'),
       academic_year: requiredString(entry.payload, 'academic_year'),
@@ -268,7 +274,11 @@ async function sendSubmission(entry: OfflineSubmission): Promise<void> {
       total_teachers: numberValue(entry.payload, 'total_teachers'),
       attendance_rate: nullableNumberValue(entry.payload, 'attendance_rate'),
       notes: nullableStringValue(entry.payload, 'notes'),
-    });
+      status: 'pending',
+      rejection_reason: null,
+      current_stage: 'district',
+      updated_at: new Date().toISOString(),
+    }, { onConflict: 'id' });
     if (error && error.code !== '23505') throw error;
     return;
   }
@@ -277,22 +287,27 @@ async function sendSubmission(entry: OfflineSubmission): Promise<void> {
     throw new InvalidOfflineSubmissionError('The queued report is missing its attached file.');
   }
 
+  const submissionId = typeof entry.payload.submission_id === 'string' ? entry.payload.submission_id : entry.id;
   const extension = entry.fileName.split('.').pop()?.replace(/[^a-zA-Z0-9]/g, '') || 'bin';
-  const filePath = `${entry.payload.school_id}/${entry.id}.${extension}`;
+  const filePath = `${entry.payload.school_id}/${submissionId}.${extension}`;
   const { error: uploadError } = await supabase.storage
     .from('school-reports')
     .upload(filePath, entry.file, { upsert: true });
   if (uploadError) throw uploadError;
 
-  const { error } = await supabase.from('report_submissions').insert({
-    id: entry.id,
+  const { error } = await supabase.from('report_submissions').upsert({
+    id: submissionId,
     school_id: requiredString(entry.payload, 'school_id'),
     submitted_by: requiredString(entry.payload, 'submitted_by'),
     title: requiredString(entry.payload, 'title'),
     description: nullableStringValue(entry.payload, 'description'),
     file_path: filePath,
     file_name: entry.fileName,
-  });
+    status: 'pending',
+    rejection_reason: null,
+    current_stage: 'district',
+    updated_at: new Date().toISOString(),
+  }, { onConflict: 'id' });
   if (error && error.code !== '23505') throw error;
 }
 

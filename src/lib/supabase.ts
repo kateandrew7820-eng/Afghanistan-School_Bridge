@@ -124,7 +124,7 @@ export async function getUserProfile(userId: string): Promise<FetchUserProfileRe
     // Reduces query time and allows faster redirect to dashboard
     const { data, error } = await supabase
       .from('profiles')
-      .select('id, user_id, full_name, school_id, district_id, district, province_id, province, role, status, school_name, phone_number, profile_answers, is_profile_completed, profile_completed_at, verified_by_user_id, verified_at, rejection_reason, schools(id, name, code, province, district)')
+      .select('id, user_id, full_name, school_id, district_id, district, province_id, province, role, status, school_name, phone_number, profile_answers, is_profile_completed, profile_completed_at, verified_by_user_id, verified_at, rejection_reason, schools(id, name, code, province, district, shift)')
       .eq('user_id', userId)
       .single();
     

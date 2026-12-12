@@ -71,11 +71,12 @@ describe('offline persistence', () => {
     const saved = (await getOfflineSubmissions()).find(({ id }) => id === queued.id);
     expect(saved?.status).toBe('synced');
     expect(mocks.from).toHaveBeenCalledWith('form_submissions');
-    expect(mocks.insert).toHaveBeenCalledWith(expect.objectContaining({
+    expect(mocks.upsert).toHaveBeenCalledWith(expect.objectContaining({
       id: queued.id,
       submitted_by: userId,
       form_type: 'incident_report',
-    }));
+      status: 'pending',
+    }), { onConflict: 'id' });
   });
 
   it('syncs role-specific profile identity details', async () => {
@@ -121,6 +122,30 @@ describe('offline persistence', () => {
     }), { onConflict: 'user_id' });
   });
 
+  it('resubmits a rejected submission under its existing id', async () => {
+    const userId = `user-${crypto.randomUUID()}`;
+    const submissionId = crypto.randomUUID();
+    await enqueueSubmission({
+      userId,
+      kind: 'form',
+      payload: {
+        submission_id: submissionId,
+        school_id: 'school-1',
+        submitted_by: userId,
+        form_type: 'resource_request',
+        form_data: { title: 'کتاب‌ها', details: 'نیاز به کتاب' },
+      },
+    });
+
+    await syncOfflineSubmissions(userId);
+
+    expect(mocks.upsert).toHaveBeenCalledWith(expect.objectContaining({
+      id: submissionId,
+      status: 'pending',
+      current_stage: 'district',
+    }), { onConflict: 'id' });
+  });
+
   it('retains a report attachment in the outbox if the upload fails', async () => {
     const userId = `user-${crypto.randomUUID()}`;
     mocks.upload.mockResolvedValueOnce({ error: { status: 503, message: 'Storage unavailable' } });
@@ -150,7 +175,7 @@ describe('offline persistence', () => {
   it('marks permanent server errors for attention and permits a manual retry', async () => {
     const userId = `user-${crypto.randomUUID()}`;
     mocks.getSession.mockResolvedValue({ data: { session: { user: { id: userId } } } });
-    mocks.insert.mockResolvedValueOnce({ error: { status: 400, message: 'Invalid submission' } });
+    mocks.upsert.mockResolvedValueOnce({ error: { status: 400, message: 'Invalid submission' } });
     const queued = await enqueueSubmission({
       userId,
       kind: 'form',

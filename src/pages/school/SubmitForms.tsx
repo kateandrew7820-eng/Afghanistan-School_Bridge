@@ -1,5 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
+import { supabase } from '@/integrations/supabase/client';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -26,9 +28,12 @@ const formTypes = [
 
 export default function SubmitForms() {
   const { user, profile } = useAuth();
+  const [searchParams] = useSearchParams();
+  const editId = searchParams.get('edit');
   const { showErrorMessage, showSuccess } = useErrorToast();
   
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [editLoading, setEditLoading] = useState(Boolean(editId));
   const [submitted, setSubmitted] = useState(false);
   const [queuedSubmission, setQueuedSubmission] = useState<QueuedSubmissionResult | null>(null);
   const submissionStatus = useOfflineSubmissionStatus(queuedSubmission);
@@ -45,6 +50,47 @@ export default function SubmitForms() {
   const { formType, title, details, additional_info: additionalInfo } = draft;
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [touched, setTouched] = useState<Record<string, boolean>>({});
+
+  useEffect(() => {
+    if (!editId || !profile?.school_id) return;
+    let active = true;
+    setEditLoading(true);
+    void supabase
+      .from('form_submissions')
+      .select('form_type, form_data')
+      .eq('id', editId)
+      .eq('school_id', profile.school_id)
+      .eq('status', 'rejected')
+      .maybeSingle()
+      .then(({ data, error }) => {
+        if (!active) return;
+        if (error) {
+          console.error('Could not load rejected form:', error);
+          showErrorMessage('اطلاعات فورم مستردشده بارگیری نشد.', 'خطا');
+          return;
+        }
+        if (data) {
+          const formData = data.form_data as Record<string, unknown>;
+          setDraft({
+            formType: data.form_type,
+            title: typeof formData.title === 'string' ? formData.title : '',
+            details: typeof formData.details === 'string' ? formData.details : '',
+            additional_info: typeof formData.additional_info === 'string' ? formData.additional_info : '',
+          });
+        }
+      })
+      .finally(() => {
+        if (active) setEditLoading(false);
+      });
+    return () => { active = false; };
+  }, [editId, profile?.school_id, setDraft, showErrorMessage]);
+
+  useEffect(() => {
+    const formType = searchParams.get('form');
+    if (formType && !editId && !draft.formType) {
+      setDraft((current) => ({ ...current, formType }));
+    }
+  }, [draft.formType, editId, searchParams, setDraft]);
 
   const validateForm = (): boolean => {
     const newErrors: Record<string, string> = {};
@@ -91,6 +137,7 @@ export default function SubmitForms() {
         userId: user.id,
         kind: 'form',
         payload: {
+          submission_id: editId || undefined,
           school_id: profile.school_id,
           submitted_by: user.id,
           form_type: formType,
@@ -205,11 +252,11 @@ export default function SubmitForms() {
               <Textarea id="additional_info" name="additional_info" value={additionalInfo} onChange={handleChange} placeholder="هر اطلاعات مرتبط دیگری..." rows={3} disabled={isSubmitting} />
             </FormFieldWrapper>
 
-            <Button type="submit" className="w-full" disabled={isSubmitting || !formType}>
+            <Button type="submit" className="w-full" disabled={isSubmitting || editLoading || !formType}>
               {isSubmitting ? (
                 <><Loader2 className="mr-2 h-4 w-4 animate-spin" />در حال ارسال...</>
               ) : (
-                'ارسال فورم'
+                editId ? 'تصحیح و ارسال مجدد' : 'ارسال فورم'
               )}
             </Button>
           </form>

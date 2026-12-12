@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
+import { supabase } from '@/integrations/supabase/client';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -35,10 +37,13 @@ const STEPS = [
 
 export default function SubmitStatistics() {
   const { user, profile, isDemoMode } = useAuth();
+  const [searchParams] = useSearchParams();
+  const editId = searchParams.get('edit');
   const { showErrorMessage, showSuccess } = useErrorToast();
 
   const [step, setStep] = useState(0);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [editLoading, setEditLoading] = useState(Boolean(editId));
   const [submitted, setSubmitted] = useState(false);
   const [queuedSubmission, setQueuedSubmission] = useState<QueuedSubmissionResult | null>(null);
   const submissionStatus = useOfflineSubmissionStatus(queuedSubmission);
@@ -80,7 +85,44 @@ export default function SubmitStatistics() {
     if (auto > 0 && String(auto) !== formData.total_students) {
       setFormData(prev => ({ ...prev, total_students: String(auto) }));
     }
-  }, [derived.autoTotal, totalManual]);
+  }, [derived.autoTotal, formData.total_students, setFormData, totalManual]);
+
+  useEffect(() => {
+    if (!editId || !profile?.school_id) return;
+    let active = true;
+    setEditLoading(true);
+    void supabase
+      .from('statistics_submissions')
+      .select('academic_year, total_students, male_students, female_students, total_teachers, attendance_rate, notes')
+      .eq('id', editId)
+      .eq('school_id', profile.school_id)
+      .eq('status', 'rejected')
+      .maybeSingle()
+      .then(({ data, error }) => {
+        if (!active) return;
+        if (error) {
+          console.error('Could not load rejected statistics:', error);
+          showErrorMessage('اطلاعات ارسال مستردشده بارگیری نشد.', 'خطا');
+          return;
+        }
+        if (data) {
+          setFormData({
+            academic_year: data.academic_year,
+            total_students: String(data.total_students ?? ''),
+            male_students: String(data.male_students ?? ''),
+            female_students: String(data.female_students ?? ''),
+            total_teachers: String(data.total_teachers ?? ''),
+            attendance_rate: data.attendance_rate == null ? '' : String(data.attendance_rate),
+            notes: data.notes ?? '',
+            total_manual: false,
+          });
+        }
+      })
+      .finally(() => {
+        if (active) setEditLoading(false);
+      });
+    return () => { active = false; };
+  }, [editId, profile?.school_id, setFormData, showErrorMessage]);
 
 
   const validateStep = (s: number): boolean => {
@@ -127,6 +169,7 @@ export default function SubmitStatistics() {
           userId: user.id,
           kind: 'statistics',
           payload: {
+            submission_id: editId || undefined,
             school_id: profile.school_id,
             submitted_by: user.id,
             academic_year: formData.academic_year,
@@ -415,11 +458,11 @@ export default function SubmitStatistics() {
                 <ArrowLeft className="h-4 w-4" />
               </Button>
             ) : (
-              <Button onClick={handleSubmit} disabled={isSubmitting}>
+              <Button onClick={handleSubmit} disabled={isSubmitting || editLoading}>
                 {isSubmitting ? (
                   <><Loader2 className="ml-2 h-4 w-4 animate-spin" />در حال ارسال…</>
                 ) : (
-                  'تأیید و ارسال'
+                  editId ? 'تصحیح و ارسال مجدد' : 'تأیید و ارسال'
                 )}
               </Button>
             )}

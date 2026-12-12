@@ -27,6 +27,7 @@ interface Profile {
     code: string | null;
     province: string | null;
     district: string | null;
+    shift?: string | null;
   } | null;
 }
 

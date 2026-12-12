@@ -52,6 +52,7 @@ const SchoolAnnouncements = lazy(() => import("./pages/school/Announcements"));
 const SchoolDocuments = lazy(() => import("./pages/school/Documents"));
 const SchoolDeadlines = lazy(() => import("./pages/school/Deadlines"));
 const SchoolAcademicInsights = lazy(() => import("./pages/school/AcademicInsights"));
+const SchoolAcademic = lazy(() => import("./pages/school/Academic"));
 const SchoolStudentProfile = lazy(() => import("./pages/school/StudentProfile"));
 const SchoolStudents = lazy(() => import("./pages/school/Students"));
 
@@ -265,6 +266,11 @@ function AppRoutes() {
       <Route path="/school/academic-insights" element={
         <ProtectedRoute allowedTier="school">
           <SchoolLayout><Suspense fallback={<LoadingFallback />}><SchoolAcademicInsights /></Suspense></SchoolLayout>
+        </ProtectedRoute>
+      } />
+      <Route path="/school/academic" element={
+        <ProtectedRoute allowedTier="school">
+          <SchoolLayout><Suspense fallback={<LoadingFallback />}><SchoolAcademic /></Suspense></SchoolLayout>
         </ProtectedRoute>
       } />
       <Route path="/school/profile-reviews" element={

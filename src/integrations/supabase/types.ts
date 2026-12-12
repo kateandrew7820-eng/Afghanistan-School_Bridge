@@ -1257,6 +1257,7 @@ export type Database = {
           name: string
           province: string | null
           province_id: string | null
+          shift: string
           updated_at: string
         }
         ComputedFields: never
@@ -1272,6 +1273,7 @@ export type Database = {
           name: string
           province?: string | null
           province_id?: string | null
+          shift?: string
           updated_at?: string
         }
         Update: {
@@ -1286,6 +1288,7 @@ export type Database = {
           name?: string
           province?: string | null
           province_id?: string | null
+          shift?: string
           updated_at?: string
         }
         Relationships: [

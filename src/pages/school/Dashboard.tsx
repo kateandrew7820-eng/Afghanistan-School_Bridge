@@ -1,163 +1,85 @@
-import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
-import { useTranslation } from '@/contexts/LocalizationContext';
 import { useSubmissions } from '@/hooks/useSubmissions';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { useSchoolDashboard } from '@/hooks/useSchoolDashboard';
+import { useOfflineQueueSummary } from '@/hooks/useOfflineQueueSummary';
+import {
+  ActionRequiredPanel,
+  OfficialNotices,
+  QuickActions,
+  ReportingPipeline,
+  SchoolIdentityHeader,
+  VitalMetrics,
+} from '@/components/school/SchoolDashboardSections';
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
-import { DashboardStatCard } from '@/components/DashboardStatCard';
-import { STATUS_CONFIG, TYPE_LABELS } from '@/lib/statusConfig';
-import { BarChart3, FileText, ClipboardList, Bell, Calendar, CheckCircle2 } from 'lucide-react';
-import { supabase } from '@/integrations/supabase/client';
-import { format } from 'date-fns';
 
 export default function SchoolDashboard() {
   const { profile } = useAuth();
-  const { t } = useTranslation();
-
-  const { data, loading, error, refetch } = useSubmissions({
+  const submissions = useSubmissions({
     school_id: profile?.school_id ?? undefined,
     enabled: !!profile?.school_id,
   });
+  const dashboard = useSchoolDashboard();
+  const queue = useOfflineQueueSummary();
 
-  const [announcements, setAnnouncements] = useState<any[]>([]);
-  const [deadlines, setDeadlines] = useState<any[]>([]);
-  const [metaLoading, setMetaLoading] = useState(true);
+  const loading = submissions.loading || dashboard.isLoading;
+  const error = submissions.error || dashboard.error?.message;
 
-  useEffect(() => {
-    async function fetchMeta() {
-      const [a, d] = await Promise.all([
-        supabase.from('announcements').select('*').eq('is_published', true).limit(3),
-        supabase.from('deadlines').select('*').eq('is_active', true).limit(5),
-      ]);
-      if (a.data) setAnnouncements(a.data);
-      if (d.data) setDeadlines(d.data);
-      setMetaLoading(false);
-    }
-    fetchMeta();
-  }, []);
-
-  const stats = data?.stats;
-  const recent = data?.submissions.slice(0, 5) ?? [];
-
-  const sendItems = [
-    { href: '/school/statistics', icon: BarChart3, title: 'ارسال آمار', sub: 'ثبت تعداد شاگردان' },
-    { href: '/school/reports', icon: FileText, title: 'ارسال گزارش‌ها', sub: 'گزارش ماهانه' },
-    { href: '/school/forms', icon: ClipboardList, title: 'ارسال فورم‌ها', sub: 'تکمیل فورم‌ها' },
-  ];
+  const refetch = async () => {
+    await Promise.all([submissions.refetch(), dashboard.refetch()]);
+  };
 
   return (
     <div className="space-y-6" dir="rtl">
-      {/* Header */}
-      <div className="border-b border-border pb-5">
-        <h1 className="text-2xl font-bold">{t('school.dashboard')}</h1>
-        <p className="text-xs text-muted-foreground">
-          {profile?.school_name ?? profile?.full_name} — {profile?.province}
-        </p>
-      </div>
+      {dashboard.isLoading ? (
+        <Skeleton className="h-52 w-full rounded-2xl" />
+      ) : (
+        <SchoolIdentityHeader
+          school={dashboard.data?.school ?? null}
+          academicYear={dashboard.data?.academicYear ?? null}
+          online={queue.online}
+          pending={queue.pending}
+          failed={queue.failed}
+        />
+      )}
 
-      {/* Error */}
       {error && (
-        <div className="bg-destructive/10 border border-destructive/30 text-destructive px-4 py-3 rounded-lg flex justify-between items-center">
-          <span className="text-sm">{error}</span>
-          <Button variant="ghost" size="sm" onClick={() => refetch()}>تلاش دوباره</Button>
+        <div role="alert" className="flex flex-col gap-3 rounded-xl border border-destructive/30 bg-destructive/10 px-4 py-3 text-destructive sm:flex-row sm:items-center sm:justify-between">
+          <span className="text-sm">بعضی معلومات مکتب بارگیری نشد. معلومات موجود همچنان نمایش داده می‌شود.</span>
+          <Button variant="ghost" size="sm" onClick={() => void refetch()} className="text-destructive hover:bg-destructive/10 hover:text-destructive">
+            تلاش دوباره
+          </Button>
         </div>
       )}
 
-      {/* Stats */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-        <DashboardStatCard title="مجموع ارسال" value={stats?.total} loading={loading} icon={<BarChart3 className="w-4 h-4" />} />
-        <DashboardStatCard title="تأیید شده" value={stats?.approved} loading={loading} icon={<CheckCircle2 className="w-4 h-4" />} />
-        <DashboardStatCard title="در انتظار" value={stats?.pending} loading={loading} />
-        <DashboardStatCard title="رد شده" value={stats?.rejected} loading={loading} />
+      <div className="print:hidden space-y-6">
+        <ActionRequiredPanel
+          rejected={dashboard.data?.rejectedSubmissions ?? []}
+          deadlines={dashboard.data?.deadlines ?? []}
+        />
+
+        <VitalMetrics
+          stats={dashboard.data?.latestStats ?? null}
+          activeSections={dashboard.data?.activeSections ?? 0}
+          activeTeachers={dashboard.data?.activeTeachers ?? 0}
+          todayAttendance={dashboard.data?.todayAttendance ?? null}
+          submissionStats={submissions.data?.stats}
+          loading={loading}
+        />
+
+        <div className="grid gap-6 xl:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)]">
+          <ReportingPipeline
+            items={dashboard.data?.reportingPipeline ?? []}
+            loading={dashboard.isLoading}
+          />
+          <QuickActions />
+        </div>
+
+        <OfficialNotices
+          announcements={dashboard.data?.announcements ?? []}
+          loading={dashboard.isLoading}
+        />
       </div>
-
-      {/* Quick Send */}
-      <div className="grid gap-3 md:grid-cols-3">
-        {sendItems.map((item) => {
-          const Icon = item.icon;
-          return (
-            <Link key={item.href} to={item.href}>
-              <Card variant="action" className="group p-4">
-                <CardContent className="flex items-center gap-3">
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary/10"><Icon className="h-5 w-5 text-primary" /></span>
-                  <div>
-                    <p className="font-semibold text-sm">{item.title}</p>
-                    <p className="text-xs text-muted-foreground">{item.sub}</p>
-                  </div>
-                </CardContent>
-              </Card>
-            </Link>
-          );
-        })}
-      </div>
-
-      {/* Recent Submissions */}
-      {recent.length > 0 && (
-        <Card className="border shadow-sm">
-          <CardHeader><CardTitle className="text-sm">ارسال‌های اخیر</CardTitle></CardHeader>
-          <CardContent className="space-y-2">
-            {recent.map((s) => (
-              <div key={s.id} className="flex justify-between items-center p-3 rounded-xl border hover:bg-muted/50 transition">
-                <p className="text-sm font-medium">{TYPE_LABELS[s.type] ?? s.type}</p>
-                <div className="flex items-center gap-2">
-                  <Badge className={`text-xs ${STATUS_CONFIG[s.status].className}`}>
-                    {STATUS_CONFIG[s.status].label}
-                  </Badge>
-                  <span className="text-xs text-muted-foreground">
-                    {format(new Date(s.created_at), 'd MMM')}
-                  </span>
-                </div>
-              </div>
-            ))}
-          </CardContent>
-        </Card>
-      )}
-
-      {/* Announcements */}
-        <Card className="shadow-sm">
-        <CardHeader className="flex flex-row justify-between">
-          <div className="flex items-center gap-2">
-            <Bell className="h-4 w-4 text-primary" />
-            <CardTitle className="text-sm">اطلاعیه‌ها</CardTitle>
-          </div>
-          <Link to="/school/announcements">
-            <Button size="sm" variant="ghost">مشاهده همه</Button>
-          </Link>
-        </CardHeader>
-        <CardContent>
-          {metaLoading ? <Skeleton className="h-20 w-full" /> : announcements.length === 0 ? (
-            <p className="text-center text-muted-foreground py-4 text-sm">اطلاعیه‌ای وجود ندارد</p>
-          ) : announcements.map((a: any) => (
-            <div key={a.id} className="p-3 rounded-xl border hover:bg-muted transition mb-2">
-              <p className="text-sm font-medium">{a.title}</p>
-              <p className="text-xs text-muted-foreground line-clamp-2">{a.content}</p>
-            </div>
-          ))}
-        </CardContent>
-      </Card>
-
-      {/* Deadlines */}
-      <Card className="shadow-sm">
-        <CardHeader>
-          <div className="flex items-center gap-2">
-            <Calendar className="h-4 w-4" />
-            <CardTitle className="text-sm">فرصتها</CardTitle>
-          </div>
-        </CardHeader>
-        <CardContent>
-          {metaLoading ? <Skeleton className="h-20 w-full" /> : deadlines.length === 0 ? (
-            <p className="text-center text-muted-foreground py-4 text-sm">فرصتی وجود ندارد</p>
-          ) : deadlines.map((d: any) => (
-            <div key={d.id} className="p-3 rounded-xl border hover:bg-muted transition mb-2">
-              <p className="text-sm font-medium">{d.title}</p>
-              <p className="text-xs text-muted-foreground">{format(new Date(d.due_date), 'MMM dd')}</p>
-            </div>
-          ))}
-        </CardContent>
-      </Card>
     </div>
   );
 }

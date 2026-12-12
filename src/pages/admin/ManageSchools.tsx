@@ -19,6 +19,7 @@ interface SchoolData {
   province: string | null;
   district: string | null;
   contact_email: string | null;
+  shift: string | null;
   is_active: boolean;
 }
 
@@ -43,7 +44,8 @@ export default function ManageSchools({ readOnly = false }: ManageSchoolsProps) 
     code: '',
     province: '',
     district: '',
-    contact_email: ''
+    contact_email: '',
+    shift: 'morning',
   });
 
   // Load provinces from master table
@@ -108,7 +110,8 @@ export default function ManageSchools({ readOnly = false }: ManageSchoolsProps) 
       code: newSchool.code || null,
       province: newSchool.province || null,
       district: newSchool.district || null,
-      contact_email: newSchool.contact_email || null
+      contact_email: newSchool.contact_email || null,
+      shift: newSchool.shift,
     });
 
     setIsSubmitting(false);
@@ -128,7 +131,7 @@ export default function ManageSchools({ readOnly = false }: ManageSchoolsProps) 
     });
 
     setIsAddDialogOpen(false);
-    setNewSchool({ name: '', code: '', province: '', district: '', contact_email: '' });
+    setNewSchool({ name: '', code: '', province: '', district: '', contact_email: '', shift: 'morning' });
     setSelectedProvince('');
     fetchSchools();
   };
@@ -142,6 +145,7 @@ export default function ManageSchools({ readOnly = false }: ManageSchoolsProps) 
       province: school.province ?? '',
       district: school.district ?? '',
       contact_email: school.contact_email ?? '',
+      shift: school.shift ?? 'morning',
     });
     setSelectedProvince(school.province ?? '');
     setIsEditDialogOpen(true);
@@ -177,6 +181,7 @@ export default function ManageSchools({ readOnly = false }: ManageSchoolsProps) 
           contact_email: contactEmail || null,
           province: newSchool.province || null,
           district: newSchool.district || null,
+          shift: newSchool.shift,
         })
         .eq('id', editingSchool.id);
 
@@ -192,7 +197,7 @@ export default function ManageSchools({ readOnly = false }: ManageSchoolsProps) 
       toast({ title: 'معلومات مکتب به‌روز شد', description: `${name} با موفقیت ویرایش شد.` });
       setIsEditDialogOpen(false);
       setEditingSchool(null);
-      setNewSchool({ name: '', code: '', province: '', district: '', contact_email: '' });
+      setNewSchool({ name: '', code: '', province: '', district: '', contact_email: '', shift: 'morning' });
       setSelectedProvince('');
       fetchSchools();
     } catch (error) {
@@ -231,7 +236,7 @@ export default function ManageSchools({ readOnly = false }: ManageSchoolsProps) 
             onOpenChange={(open) => {
               setIsAddDialogOpen(open);
               if (open) {
-                setNewSchool({ name: '', code: '', province: '', district: '', contact_email: '' });
+                setNewSchool({ name: '', code: '', province: '', district: '', contact_email: '', shift: 'morning' });
                 setSelectedProvince('');
               }
             }}
@@ -258,7 +263,7 @@ export default function ManageSchools({ readOnly = false }: ManageSchoolsProps) 
                   required
                 />
               </div>
-              <div className="grid gap-4 grid-cols-2">
+              <div className="grid gap-4 grid-cols-1 sm:grid-cols-2">
                 <div className="space-y-2">
                   <Label htmlFor="code">کد مکتب</Label>
                   <Input
@@ -267,6 +272,19 @@ export default function ManageSchools({ readOnly = false }: ManageSchoolsProps) 
                     onChange={(e) => setNewSchool({ ...newSchool, code: e.target.value })}
                     placeholder="KBL-001"
                   />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="shift">نوبت</Label>
+                  <select
+                    id="shift"
+                    value={newSchool.shift}
+                    onChange={(event) => setNewSchool({ ...newSchool, shift: event.target.value })}
+                    className="w-full rounded-md border border-input bg-background px-3 py-2"
+                  >
+                    <option value="morning">نوبت صبح</option>
+                    <option value="evening">نوبت عصر</option>
+                    <option value="both">دو نوبت</option>
+                  </select>
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="contact_email">ایمیل تماس</Label>
@@ -385,6 +403,7 @@ export default function ManageSchools({ readOnly = false }: ManageSchoolsProps) 
                 <div className="text-sm text-muted-foreground space-y-1">
                   {school.province && <p>ولایت: {school.province}</p>}
                   {school.district && <p>ولسوالی: {school.district}</p>}
+                  {school.shift && <p>نوبت: {school.shift === 'morning' ? 'صبح' : school.shift === 'evening' ? 'عصر' : 'دو نوبت'}</p>}
                   {school.contact_email && <p>ایمیل: {school.contact_email}</p>}
                 </div>
               </CardContent>
@@ -417,6 +436,19 @@ export default function ManageSchools({ readOnly = false }: ManageSchoolsProps) 
                   value={newSchool.code}
                   onChange={(event) => setNewSchool({ ...newSchool, code: event.target.value })}
                 />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="edit-school-shift">نوبت</Label>
+                <select
+                  id="edit-school-shift"
+                  value={newSchool.shift}
+                  onChange={(event) => setNewSchool({ ...newSchool, shift: event.target.value })}
+                  className="w-full rounded-md border border-input bg-background px-3 py-2"
+                >
+                  <option value="morning">نوبت صبح</option>
+                  <option value="evening">نوبت عصر</option>
+                  <option value="both">دو نوبت</option>
+                </select>
               </div>
               <div className="space-y-2">
                 <Label htmlFor="edit-school-email">ایمیل تماس</Label>
