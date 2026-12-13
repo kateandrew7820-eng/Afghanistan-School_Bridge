@@ -130,7 +130,7 @@ export function ActionRequiredPanel({
   deadlines: SchoolDeadline[];
 }) {
   const urgent = deadlines.filter((deadline) => {
-    const days = differenceInCalendarDays(parseISO(deadline.due_date), new Date());
+    const days = differenceInCalendarDays(parseISO(deadline.dueDate), new Date());
     return days >= 0 && days < 5;
   });
   if (rejected.length === 0 && urgent.length === 0) return null;
@@ -170,7 +170,7 @@ export function ActionRequiredPanel({
         ))}
 
         {urgent.slice(0, 4).map((deadline) => {
-          const days = differenceInCalendarDays(parseISO(deadline.due_date), new Date());
+          const days = differenceInCalendarDays(parseISO(deadline.dueDate), new Date());
           return (
             <article key={deadline.id} className="rounded-xl border border-border bg-card p-4">
               <div className="flex items-start justify-between gap-3">

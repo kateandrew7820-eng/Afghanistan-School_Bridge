@@ -91,13 +91,13 @@ export default function SubmitStatistics() {
     if (!editId || !profile?.school_id) return;
     let active = true;
     setEditLoading(true);
-    void supabase
+    void Promise.resolve(supabase
       .from('statistics_submissions')
       .select('academic_year, total_students, male_students, female_students, total_teachers, attendance_rate, notes')
       .eq('id', editId)
       .eq('school_id', profile.school_id)
       .eq('status', 'rejected')
-      .maybeSingle()
+      .maybeSingle())
       .then(({ data, error }) => {
         if (!active) return;
         if (error) {

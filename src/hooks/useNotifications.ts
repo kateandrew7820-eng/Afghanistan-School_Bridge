@@ -9,8 +9,8 @@ export interface AppNotification {
   body: string | null;
   type: string;
   link: string | null;
-  source_type: string | null;
-  source_id: string | null;
+  source_type?: string | null;
+  source_id?: string | null;
   read_at: string | null;
   created_at: string;
 }

@@ -92,6 +92,19 @@ export function requiresProvince(role: OnboardingRole): boolean {
   return role !== 'ministry_admin';
 }
 
+export function validateSchoolSelection(
+  selectedSchoolId: string | null,
+  schoolName: string,
+  schoolNotListed: boolean,
+): string | null {
+  if (schoolNotListed) {
+    return schoolName.trim() ? null : 'نام مکتب را بنویسید تا برای ثبت آن ارسال شود';
+  }
+  return selectedSchoolId
+    ? null
+    : 'مکتب را از نتایج انتخاب کنید، یا گزینه «مکتب من در فهرست نیست» را بزنید';
+}
+
 export function validateOnboardingFields(
   role: OnboardingRole,
   values: Record<string, string>,

@@ -44,13 +44,13 @@ export default function SubmitReports() {
     if (!editId || !profile?.school_id) return;
     let active = true;
     setEditLoading(true);
-    void supabase
+    void Promise.resolve(supabase
       .from('report_submissions')
       .select('title, description')
       .eq('id', editId)
       .eq('school_id', profile.school_id)
       .eq('status', 'rejected')
-      .maybeSingle()
+      .maybeSingle())
       .then(({ data, error }) => {
         if (!active) return;
         if (error) {

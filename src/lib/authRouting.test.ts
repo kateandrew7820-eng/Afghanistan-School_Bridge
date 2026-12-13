@@ -12,6 +12,16 @@ describe('post-auth routing', () => {
     expect(getPostAuthRoute({ role: 'teacher', status: 'rejected' })).toBe('/setup-profile');
   });
 
+  it('distinguishes a new pending account from a submitted application', () => {
+    expect(getPostAuthRoute({ role: null, status: 'pending_verification', is_profile_completed: false })).toBe('/setup-profile');
+    expect(getPostAuthRoute({ role: 'teacher', status: 'pending_verification', is_profile_completed: true })).toBe('/pending-verification');
+  });
+
+  it('never asks an active legacy account to repeat onboarding', () => {
+    expect(getPostAuthRoute({ role: null, status: 'verified', is_profile_completed: false }, 'ministry')).toBe('/ministry');
+    expect(getPostAuthRoute({ role: 'teacher', status: 'approved', is_profile_completed: false })).toBe('/school');
+  });
+
   it('routes registered users directly to their role page', () => {
     expect(getPostAuthRoute({ role: 'teacher', status: 'verified' })).toBe('/school');
     expect(getPostAuthRoute({ role: 'district_admin', status: 'verified' })).toBe('/district');

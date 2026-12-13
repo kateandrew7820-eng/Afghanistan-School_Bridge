@@ -21,6 +21,7 @@ interface VerificationProfileLike {
   district?: string | null;
   province?: string | null;
   user_id?: string | null;
+  is_profile_completed?: boolean | null;
 }
 
 export function getVerificationStatus(
@@ -77,6 +78,18 @@ export function getVerificationStatus(
       verifiedAt: profile?.verified_at || null,
       canAccessDashboard: true,
       needsSetup: false,
+    };
+  }
+
+  if (profile?.is_profile_completed === false && status !== 'rejected' && status !== 'denied') {
+    return {
+      isVerified: false,
+      isPending: false,
+      isRejected: false,
+      rejectionReason: null,
+      verifiedAt: null,
+      canAccessDashboard: false,
+      needsSetup: true,
     };
   }
 

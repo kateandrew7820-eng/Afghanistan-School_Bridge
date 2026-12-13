@@ -50,6 +50,20 @@
       "when": 1797092756908,
       "tag": "0006_secure_profile_onboarding_submission",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1797184166234,
+      "tag": "0007_school_dashboard_identity",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1797184185572,
+      "tag": "0008_school_dashboard_review_metadata",
+      "breakpoints": true
     }
   ]
 }

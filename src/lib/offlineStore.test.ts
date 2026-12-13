@@ -6,6 +6,7 @@ const mocks = vi.hoisted(() => ({
   from: vi.fn(),
   insert: vi.fn(),
   upsert: vi.fn(),
+  rpc: vi.fn(),
   storageFrom: vi.fn(),
   upload: vi.fn(),
   getSession: vi.fn(),
@@ -14,6 +15,7 @@ const mocks = vi.hoisted(() => ({
 vi.mock('@/integrations/supabase/client', () => ({
   supabase: {
     from: mocks.from,
+    rpc: mocks.rpc,
     auth: { getSession: mocks.getSession },
     storage: { from: mocks.storageFrom },
   },
@@ -34,6 +36,7 @@ describe('offline persistence', () => {
     mocks.from.mockReturnValue({ insert: mocks.insert, upsert: mocks.upsert });
     mocks.insert.mockResolvedValue({ error: null });
     mocks.upsert.mockResolvedValue({ error: null });
+    mocks.rpc.mockResolvedValue({ error: null });
     mocks.storageFrom.mockReturnValue({ upload: mocks.upload });
     mocks.upload.mockResolvedValue({ error: null });
     mocks.getSession.mockImplementation(async () => {
@@ -85,41 +88,33 @@ describe('offline persistence', () => {
       userId,
       kind: 'profile',
       payload: {
-        user_id: userId,
-        full_name: 'احمد احمدی',
-        district: null,
-        district_id: null,
-        province: null,
-        province_id: null,
-        role: 'ministry_admin',
-        school_name: null,
-        school_id: null,
-        phone_number: '+93 700 000 000',
-        profile_answers: {
+        _full_name: 'احمد احمدی',
+        _district_id: null,
+        _province_id: null,
+        _role: 'ministry_admin',
+        _school_name: null,
+        _school_id: null,
+        _school_not_listed: false,
+        _phone_number: '+93 700 000 000',
+        _profile_answers: {
           department: 'تعلیمات عمومی',
           position: 'مدیر',
           employee_reference: 'EMP-101',
         },
-        is_profile_completed: true,
-        profile_completed_at: '2026-12-12T06:00:00.000Z',
-        status: 'pending_verification',
-        updated_at: '2026-12-12T06:00:00.000Z',
       },
     });
 
     await syncOfflineSubmissions(userId);
 
-    expect(mocks.from).toHaveBeenCalledWith('profiles');
-    expect(mocks.upsert).toHaveBeenCalledWith(expect.objectContaining({
-      user_id: userId,
-      role: 'ministry_admin',
-      profile_answers: {
+    expect(mocks.rpc).toHaveBeenCalledWith('submit_own_profile', expect.objectContaining({
+      _role: 'ministry_admin',
+      _profile_answers: {
         department: 'تعلیمات عمومی',
         position: 'مدیر',
         employee_reference: 'EMP-101',
       },
-      is_profile_completed: true,
-    }), { onConflict: 'user_id' });
+      _school_not_listed: false,
+    }));
   });
 
   it('resubmits a rejected submission under its existing id', async () => {

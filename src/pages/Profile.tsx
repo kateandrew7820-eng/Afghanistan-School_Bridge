@@ -82,7 +82,7 @@ function passwordErrorMessage(code?: string, retryAfter?: number): string {
 
 export default function ProfilePage() {
   const navigate = useNavigate();
-  const { user, profile, roleTier, signOut } = useAuth();
+  const { user, profile, role, roleTier, signOut } = useAuth();
   const { showConfirmation } = useConfirmation();
   const { theme, setTheme, systemTheme } = useTheme();
 

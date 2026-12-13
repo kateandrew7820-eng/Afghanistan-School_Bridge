@@ -217,25 +217,17 @@ function isPermanentError(error: { code?: string; status?: number; permanent?: b
 
 async function sendSubmission(entry: OfflineSubmission): Promise<void> {
   if (entry.kind === 'profile') {
-    const { error } = await supabase.from('profiles').upsert({
-      user_id: requiredString(entry.payload, 'user_id'),
-      full_name: requiredString(entry.payload, 'full_name'),
-      district: nullableStringValue(entry.payload, 'district'),
-      district_id: typeof entry.payload.district_id === 'string' ? entry.payload.district_id : null,
-      province: nullableStringValue(entry.payload, 'province'),
-      province_id: typeof entry.payload.province_id === 'string' ? entry.payload.province_id : null,
-      role: requiredString(entry.payload, 'role'),
-      school_name: nullableStringValue(entry.payload, 'school_name'),
-      school_id: typeof entry.payload.school_id === 'string' ? entry.payload.school_id : null,
-      phone_number: nullableStringValue(entry.payload, 'phone_number'),
-      profile_answers: isStringRecord(entry.payload.profile_answers) ? entry.payload.profile_answers : {},
-      is_profile_completed: entry.payload.is_profile_completed === true,
-      profile_completed_at: typeof entry.payload.profile_completed_at === 'string'
-        ? entry.payload.profile_completed_at
-        : null,
-      status: 'pending_verification',
-      updated_at: requiredString(entry.payload, 'updated_at'),
-    }, { onConflict: 'user_id' });
+    const { error } = await supabase.rpc('submit_own_profile', {
+      _full_name: requiredString(entry.payload, '_full_name'),
+      _phone_number: requiredString(entry.payload, '_phone_number'),
+      _role: requiredString(entry.payload, '_role'),
+      _province_id: typeof entry.payload._province_id === 'string' ? entry.payload._province_id : null,
+      _district_id: typeof entry.payload._district_id === 'string' ? entry.payload._district_id : null,
+      _school_id: typeof entry.payload._school_id === 'string' ? entry.payload._school_id : null,
+      _school_name: nullableStringValue(entry.payload, '_school_name'),
+      _profile_answers: isStringRecord(entry.payload._profile_answers) ? entry.payload._profile_answers : {},
+      _school_not_listed: entry.payload._school_not_listed === true,
+    });
     if (error) throw error;
     return;
   }

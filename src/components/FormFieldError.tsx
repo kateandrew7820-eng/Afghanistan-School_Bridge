@@ -160,7 +160,7 @@ export const FormFieldWrapper: React.FC<FormFieldWrapperProps> = ({
   return (
     <div className={cn('space-y-1', className)}>
       {label && (
-        <label className="block text-sm font-medium text-muted-foreground dark:text-muted-foreground">
+        <label htmlFor={name} className="block text-sm font-medium text-muted-foreground dark:text-muted-foreground">
           {label}
           {required && <span className="text-destructive dark:text-destructive ml-1">*</span>}
         </label>

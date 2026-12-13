@@ -661,6 +661,7 @@ export type Database = {
           form_type: string
           id: string
           province: string | null
+          rejection_reason: string | null
           school_id: string
           status: string | null
           submitted_by: string
@@ -675,6 +676,7 @@ export type Database = {
           form_type: string
           id?: string
           province?: string | null
+          rejection_reason?: string | null
           school_id: string
           status?: string | null
           submitted_by: string
@@ -688,6 +690,7 @@ export type Database = {
           form_type?: string
           id?: string
           province?: string | null
+          rejection_reason?: string | null
           school_id?: string
           status?: string | null
           submitted_by?: string
@@ -1194,10 +1197,12 @@ export type Database = {
           file_path: string
           id: string
           province: string | null
+          rejection_reason: string | null
           school_id: string
           status: string | null
           submitted_by: string
           title: string
+          updated_at: string | null
         }
         ComputedFields: never
         Insert: {
@@ -1209,10 +1214,12 @@ export type Database = {
           file_path: string
           id?: string
           province?: string | null
+          rejection_reason?: string | null
           school_id: string
           status?: string | null
           submitted_by: string
           title: string
+          updated_at?: string | null
         }
         Update: {
           created_at?: string
@@ -1223,10 +1230,12 @@ export type Database = {
           file_path?: string
           id?: string
           province?: string | null
+          rejection_reason?: string | null
           school_id?: string
           status?: string | null
           submitted_by?: string
           title?: string
+          updated_at?: string | null
         }
         Relationships: [
           {
@@ -1251,6 +1260,7 @@ export type Database = {
           name: string
           province: string | null
           province_id: string | null
+          shift: string
           updated_at: string
         }
         ComputedFields: never
@@ -1266,6 +1276,7 @@ export type Database = {
           name: string
           province?: string | null
           province_id?: string | null
+          shift?: string
           updated_at?: string
         }
         Update: {
@@ -1280,6 +1291,7 @@ export type Database = {
           name?: string
           province?: string | null
           province_id?: string | null
+          shift?: string
           updated_at?: string
         }
         Relationships: [
@@ -1413,6 +1425,7 @@ export type Database = {
           male_students: number | null
           notes: string | null
           province: string | null
+          rejection_reason: string | null
           school_id: string
           status: string | null
           submitted_by: string
@@ -1432,6 +1445,7 @@ export type Database = {
           male_students?: number | null
           notes?: string | null
           province?: string | null
+          rejection_reason?: string | null
           school_id: string
           status?: string | null
           submitted_by: string
@@ -1450,6 +1464,7 @@ export type Database = {
           male_students?: number | null
           notes?: string | null
           province?: string | null
+          rejection_reason?: string | null
           school_id?: string
           status?: string | null
           submitted_by?: string
