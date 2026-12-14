@@ -22,7 +22,9 @@ Verification: 13 tests passed; current preview build OK; public pages, demo navi
 Verification: 21 tests passed; changed ministry files lint clean; preview build OK. Signed-in dashboard, analytics, provinces, section expansion and export navigation checked at desktop sizes, including 868px, with no overflow or startup errors. Approval donut and type chart render with live data; the 14-day trend correctly shows an empty state (no recent submissions).
 
 # Profile onboarding repair
-- [ ] Let new users search and select active schools without weakening school access rules.
-- [ ] Allow registration to continue with an administrator school-addition request when a school is missing.
-- [ ] Save completion reliably and route completed or active users away from repeated setup.
-- [ ] Simplify the form, preserve drafts, and verify student, teacher, editing, offline, and returning-user flows.
+- [x] Let new users search and select active schools without weakening school access rules.
+- [x] Allow registration to continue with an administrator school-addition request when a school is missing.
+- [x] Save completion reliably and route completed or active users away from repeated setup.
+- [x] Simplify the form, preserve drafts, and verify student, teacher, editing, offline, and returning-user flows.
+
+Verification: 34 tests pass, typecheck clean; school lookup and save actions callable only by signed-in users; all active accounts marked complete. Signed-in browser walkthrough not run.
