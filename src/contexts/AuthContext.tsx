@@ -61,6 +61,7 @@ interface AuthContextType {
   signIn: (email: string, password: string) => Promise<{ error: Error | null }>;
   signUp: (email: string, password: string, fullName: string) => Promise<{ error: Error | null }>;
   signOut: () => Promise<void>;
+  refreshProfile: () => Promise<void>;
   defaultRoute: string;
   isDemoMode: boolean;
   setDemoMode: (role: UserRole, tier: 'school' | 'district' | 'province' | 'ministry') => void;
@@ -152,6 +153,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       if (version === hydrationVersion.current && activeUserId.current === userId) setProfileLoading(false);
     }
   }, []);
+
+  const refreshProfile = useCallback(async () => {
+    if (activeUserId.current) await loadUserData(activeUserId.current);
+  }, [loadUserData]);
 
   /**
    * Initialize auth state
@@ -408,6 +413,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       signIn,
       signUp,
       signOut,
+      refreshProfile,
       defaultRoute: isDemoMode ? (demoTier === 'school' ? '/school' : `/${demoTier}`) : (isDevQuickMode ? '/setup-profile?quickMode=true' : getRoleDefaultRoute(role)),
       isDemoMode,
       setDemoMode: setDemoModeFunc,

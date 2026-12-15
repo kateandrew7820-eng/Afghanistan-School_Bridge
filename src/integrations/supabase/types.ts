@@ -1920,6 +1920,23 @@ export type Database = {
           user_id: string
         }[]
       }
+      list_pending_profile_reviews: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          created_at: string
+          district: string
+          full_name: string
+          id: string
+          phone_number: string
+          province: string
+          role: string
+          school_addition_request: string
+          school_id: string
+          school_name: string
+          status: string
+          user_id: string
+        }[]
+      }
       my_approval_request_status: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -1956,6 +1973,20 @@ export type Database = {
         }[]
       }
       submit_own_profile: {
+        Args: {
+          _district_id?: string
+          _full_name: string
+          _phone_number: string
+          _profile_answers?: Json
+          _province_id?: string
+          _role: string
+          _school_id?: string
+          _school_name?: string
+          _school_not_listed?: boolean
+        }
+        Returns: undefined
+      }
+      submit_own_profile_v2: {
         Args: {
           _district_id?: string
           _full_name: string

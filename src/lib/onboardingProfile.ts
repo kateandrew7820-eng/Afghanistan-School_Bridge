@@ -85,7 +85,7 @@ export function requiresSchool(role: OnboardingRole): boolean {
 }
 
 export function requiresDistrict(role: OnboardingRole): boolean {
-  return role !== 'ministry_admin';
+  return role !== 'ministry_admin' && role !== 'province_admin';
 }
 
 export function requiresProvince(role: OnboardingRole): boolean {

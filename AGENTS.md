@@ -6,4 +6,4 @@
 - Auth hydration uses request generations and current-user checks; parallel profile/role requests must not apply after sign-out or an account change.
 - Chat conversation summaries are membership-scoped server calls with paginated loading to avoid per-conversation request cascades.
 - Motion durations come from --dur-* tokens and shared primitives in src/index.css/components/ui, so timing stays consistent and light on low-end devices.
-- Profile onboarding saves through the submit_own_profile server action and searches schools via search_schools_for_onboarding; never write profiles or read schools directly from setup, so school access rules stay narrow.
+- Profile onboarding saves through submit_own_profile_v2 and searches via search_schools_for_onboarding; requested roles grant no permissions, and legacy schools with missing location IDs keep those fields editable.

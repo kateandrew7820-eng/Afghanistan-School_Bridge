@@ -64,6 +64,27 @@
       "when": 1797184185572,
       "tag": "0008_school_dashboard_review_metadata",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1797340997498,
+      "tag": "0009_add_validated_profile_completion_action",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1797341038174,
+      "tag": "0010_qualify_onboarding_school_validation",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1797341176085,
+      "tag": "0011_restore_onboarding_review_list",
+      "breakpoints": true
     }
   ]
 }

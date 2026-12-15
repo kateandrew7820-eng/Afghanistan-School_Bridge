@@ -1,5 +1,5 @@
 import { useDeferredValue, useEffect, useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import {
   AlertCircle,
@@ -59,7 +59,7 @@ const selectClassName = 'h-11 w-full rounded-lg border border-input bg-backgroun
 export default function SetupProfile() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const { user, profile, profileLoading, role: authRole, roleTier, signOut } = useAuth();
+  const { user, profile, profileLoading, role: authRole, roleTier, signOut, refreshProfile } = useAuth();
   const { showErrorMessage, showSuccess } = useErrorToast();
   const isQuickMode = searchParams.get('quickMode') === 'true';
   const isEditing = searchParams.get('edit') === 'true';
@@ -145,8 +145,9 @@ export default function SetupProfile() {
   useEffect(() => {
     if (!queuedSubmission || submissionStatus !== 'synced') return;
     clearDraft();
-    const timer = window.setTimeout(() => navigate(completionDestination, { replace: true }), 500);
-    return () => window.clearTimeout(timer);
+    let active = true;
+    void refreshProfile().then(() => { if (active) navigate(completionDestination, { replace: true }); });
+    return () => { active = false; };
   }, [clearDraft, completionDestination, navigate, queuedSubmission, submissionStatus]);
 
   useEffect(() => {
@@ -182,7 +183,7 @@ export default function SetupProfile() {
       province: province?.name || '',
       selected_district_id: null,
       district: '',
-      selected_school_id: null,
+      selected_school_id: current.selected_province_id ? null : current.selected_school_id,
     }));
     setErrors((current) => ({ ...current, province: '', district: '' }));
   };
@@ -193,7 +194,7 @@ export default function SetupProfile() {
       ...current,
       selected_district_id: districtId || null,
       district: district?.name || '',
-      selected_school_id: null,
+      selected_school_id: current.selected_district_id ? null : current.selected_school_id,
     }));
     setErrors((current) => ({ ...current, district: '' }));
   };
@@ -281,6 +282,7 @@ export default function SetupProfile() {
       }
 
       clearDraft();
+      await refreshProfile();
       showSuccess(
         isActiveAccount ? 'تغییرات پروفایل ذخیره شد.' : `پروفایل شما ذخیره شد. منتظر تأیید ${getApproverLabel(formData.role)} باشید.`,
         'موفقیت',
@@ -295,8 +297,7 @@ export default function SetupProfile() {
   };
 
   if (!user) {
-    navigate('/login', { replace: true });
-    return null;
+    return <Navigate to="/login" replace />;
   }
 
   if (!profileLoading && !isQuickMode && !isEditing && hasCompletedProfile) {
@@ -458,7 +459,6 @@ export default function SetupProfile() {
                             setErrors((current) => ({ ...current, school_name: '' }));
                           }}
                           onFocus={() => { if (!formData.school_not_listed) setSchoolMenuOpen(true); }}
-                          onBlur={() => window.setTimeout(() => setSchoolMenuOpen(false), 150)}
                           onKeyDown={(event) => { if (event.key === 'Escape') setSchoolMenuOpen(false); }}
                           placeholder={formData.school_not_listed ? 'نام کامل مکتب' : 'مثلاً لیسه عالی…'}
                           disabled={isLoading}
@@ -519,18 +519,18 @@ export default function SetupProfile() {
               <Card variant="elevated">
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2 text-lg"><MapPin className="h-5 w-5 text-primary" />موقعیت اداری</CardTitle>
-                  <CardDescription>{formData.selected_school_id ? 'موقعیت از مکتب انتخاب‌شده گرفته شده است.' : 'ولایت و ولسوالی مربوط به وظیفه یا مکتب خود را انتخاب کنید.'}</CardDescription>
+                  <CardDescription>{formData.selected_school_id && formData.selected_province_id && formData.selected_district_id ? 'موقعیت از مکتب انتخاب‌شده گرفته شده است.' : 'ولایت و ولسوالی مربوط به وظیفه یا مکتب خود را انتخاب کنید.'}</CardDescription>
                 </CardHeader>
                 <CardContent className="grid gap-5 sm:grid-cols-2">
                   <FormFieldWrapper name="province" label="ولایت" required error={errors.province} touched={touched.province}>
-                    <select id="province" value={formData.selected_province_id || ''} onChange={(event) => handleProvinceChange(event.target.value)} disabled={isLoading || Boolean(formData.selected_school_id)} className={selectClassName}>
+                    <select id="province" value={formData.selected_province_id || ''} onChange={(event) => handleProvinceChange(event.target.value)} disabled={isLoading || Boolean(formData.selected_school_id && formData.selected_province_id)} className={selectClassName}>
                       <option value="">انتخاب ولایت</option>
                       {masterProvinces.map((province) => <option key={province.id} value={province.id}>{province.name}</option>)}
                     </select>
                   </FormFieldWrapper>
                   {requiresDistrict(formData.role) && (
                     <FormFieldWrapper name="district" label="ولسوالی" required error={errors.district} touched={touched.district}>
-                      <select id="district" value={formData.selected_district_id || ''} onChange={(event) => handleDistrictChange(event.target.value)} disabled={isLoading || Boolean(formData.selected_school_id) || !formData.selected_province_id} className={selectClassName}>
+                      <select id="district" value={formData.selected_district_id || ''} onChange={(event) => handleDistrictChange(event.target.value)} disabled={isLoading || Boolean(formData.selected_school_id && formData.selected_district_id) || !formData.selected_province_id} className={selectClassName}>
                         <option value="">انتخاب ولسوالی</option>
                         {masterDistricts.map((district) => <option key={district.id} value={district.id}>{district.name}</option>)}
                       </select>

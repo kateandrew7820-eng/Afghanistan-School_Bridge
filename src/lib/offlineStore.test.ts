@@ -106,7 +106,7 @@ describe('offline persistence', () => {
 
     await syncOfflineSubmissions(userId);
 
-    expect(mocks.rpc).toHaveBeenCalledWith('submit_own_profile', expect.objectContaining({
+    expect(mocks.rpc).toHaveBeenCalledWith('submit_own_profile_v2', expect.objectContaining({
       _role: 'ministry_admin',
       _profile_answers: {
         department: 'تعلیمات عمومی',

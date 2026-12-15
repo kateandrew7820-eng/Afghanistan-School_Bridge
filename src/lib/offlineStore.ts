@@ -217,7 +217,7 @@ function isPermanentError(error: { code?: string; status?: number; permanent?: b
 
 async function sendSubmission(entry: OfflineSubmission): Promise<void> {
   if (entry.kind === 'profile') {
-    const { error } = await supabase.rpc('submit_own_profile', {
+    const { error } = await supabase.rpc('submit_own_profile_v2', {
       _full_name: requiredString(entry.payload, '_full_name'),
       _phone_number: requiredString(entry.payload, '_phone_number'),
       _role: requiredString(entry.payload, '_role'),
