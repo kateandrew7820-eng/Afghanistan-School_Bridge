@@ -59,7 +59,10 @@ interface AuthContextType {
   loading: boolean;
   error: Error | null;
   signIn: (email: string, password: string) => Promise<{ error: Error | null }>;
-  signUp: (email: string, password: string, fullName: string) => Promise<{ error: Error | null }>;
+  signUp: (email: string, password: string, fullName: string) => Promise<{
+    error: Error | null;
+    requiresEmailVerification: boolean;
+  }>;
   signOut: () => Promise<void>;
   refreshProfile: () => Promise<void>;
   defaultRoute: string;
@@ -270,35 +273,41 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
    * Sign up with email, password, and full name
    * Account is created → email confirmation required → no auto-login
    */
-  const signUp = async (email: string, password: string, fullName: string): Promise<{ error: Error | null }> => {
+  const signUp = async (
+    email: string,
+    password: string,
+    fullName: string,
+  ): Promise<{ error: Error | null; requiresEmailVerification: boolean }> => {
     try {
       setError(null);
 
-      const { data: { user: newUser }, error: signUpError } = await supabase.auth.signUp({
+      const { data: { user: newUser, session: newSession }, error: signUpError } = await supabase.auth.signUp({
         email,
         password,
         options: {
           data: { full_name: fullName },
-          emailRedirectTo: `${window.location.origin}/auth/callback`,
         }
       });
 
       if (signUpError) {
-        let message = signUpError.message;
-        if (message.includes('already registered')) {
+        const lowerMessage = signUpError.message.toLowerCase();
+        let message = 'ثبت‌نام ناموفق شد. لطفاً اتصال اینترنت و اطلاعات خود را بررسی کرده و دوباره تلاش کنید.';
+        if (lowerMessage.includes('already registered')) {
           message = 'این ایمیل قبلاً ثبت شده است. لطفاً با حساب موجود وارد شوید.';
-        } else if (message.includes('password') && message.includes('characters')) {
+        } else if (lowerMessage.includes('password') && lowerMessage.includes('characters')) {
           message = 'رمز عبور باید حداقل ۶ حرف باشد.';
+        } else if (lowerMessage.includes('rate limit') || lowerMessage.includes('too many')) {
+          message = 'درخواست‌های زیادی انجام شده است. لطفاً کمی بعد دوباره تلاش کنید.';
         }
         const error = new Error(message);
         setError(error);
-        return { error };
+        return { error, requiresEmailVerification: false };
       }
 
       if (!newUser) {
         const error = new Error('ایجاد حساب ناموفق بود. لطفاً دوباره تلاش کنید.');
         setError(error);
-        return { error };
+        return { error, requiresEmailVerification: false };
       }
 
       // If user was auto-confirmed (e.g. auto_confirm is on), identities will exist
@@ -307,15 +316,18 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         // This means the email is already registered
         const error = new Error('این ایمیل قبلاً ثبت شده است. لطفاً با حساب موجود وارد شوید.');
         setError(error);
-        return { error };
+        return { error, requiresEmailVerification: false };
       }
 
       setError(null);
-      return { error: null };
+      return {
+        error: null,
+        requiresEmailVerification: !newSession && !newUser.email_confirmed_at,
+      };
     } catch (err) {
       const error = err instanceof Error ? err : new Error('Sign up failed');
       setError(error);
-      return { error };
+      return { error, requiresEmailVerification: false };
     }
   };
 

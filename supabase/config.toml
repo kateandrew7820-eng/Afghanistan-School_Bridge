@@ -1,5 +1,25 @@
 project_id = "avjorxzmfgijnfvtxjqf"
 
+[auth]
+enable_signup = true
+
+[auth.email]
+enable_confirmations = true
+otp_length = 6
+otp_expiry = 3600
+max_frequency = "30s"
+
+[auth.rate_limit]
+token_verifications = 10
+
+[auth.email.template.confirmation]
+subject = "SchoolBridge email verification code"
+content_path = "./supabase/templates/confirmation.html"
+
+[auth.email.template.recovery]
+subject = "SchoolBridge password recovery code"
+content_path = "./supabase/templates/recovery.html"
+
 [functions.handle-approval-decision]
 verify_jwt = false
 
