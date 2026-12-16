@@ -3,13 +3,21 @@ import { parseAcademicRollup } from '@/lib/academicRollup';
 import type { EducationMapScope } from '@/lib/educationMap';
 import { untypedRpc } from '@/lib/untypedRpc';
 
-export function useEducationMapRollup(scope: EducationMapScope, enabled = true) {
+interface EducationMapRollupOptions {
+  academicYear?: string | null;
+  enabled?: boolean;
+}
+
+export function useEducationMapRollup(
+  scope: EducationMapScope,
+  { academicYear = null, enabled = true }: EducationMapRollupOptions = {},
+) {
   return useQuery({
-    queryKey: ['education-map-rollup', scope.level, scope.province, scope.district],
+    queryKey: ['education-map-rollup', scope.level, scope.province, scope.district, academicYear],
     queryFn: async () => {
       const { data, error } = await untypedRpc('get_academic_admin_rollup', {
         _level: scope.level,
-        _academic_year: null,
+        _academic_year: academicYear,
         _gender: 'all',
         _subject: null,
         _province: scope.province,
