@@ -88,4 +88,15 @@ describe('AnimatedStatValue', () => {
     expect(container.querySelector('dd')?.textContent).toBe('۱۱٫۷ میلیون+');
     expect(TestIntersectionObserver.latest).toBeUndefined();
   });
+
+  it('still counts up in browsers without IntersectionObserver', () => {
+    vi.stubGlobal('IntersectionObserver', undefined);
+    const { container } = render(<AnimatedStatValue value={34} order={0} />);
+
+    act(() => vi.advanceTimersByTime(0));
+    act(() => animationFrames.shift()?.(100));
+    act(() => animationFrames.shift()?.(1600));
+
+    expect(container.querySelector('dd')?.textContent).toBe('۳۴');
+  });
 });

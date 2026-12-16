@@ -269,7 +269,7 @@
 .landing-impact-wrap {
   position: relative;
   z-index: 2;
-  margin-top: -1.6rem;
+  margin-top: 1.5rem;
 }
 
 .landing-impact-card {
@@ -563,10 +563,6 @@
     max-height: none;
     aspect-ratio: 1.32 / 1;
     justify-self: stretch;
-  }
-
-  .landing-impact-wrap {
-    margin-top: -2rem;
   }
 
   .landing-stats {
