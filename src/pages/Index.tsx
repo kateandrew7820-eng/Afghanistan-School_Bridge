@@ -1,8 +1,10 @@
+import './landing.css';
 import { Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { useTranslation } from '@/contexts/LocalizationContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { Button } from '@/components/ui/button';
+import { AnimatedStatValue } from '@/components/AnimatedStatValue';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import {
@@ -36,11 +38,11 @@ export default function Index() {
     : resolvedRole === 'province_coordinator' || resolvedRole === 'province_admin' ? '/province'
     : resolvedRole === 'ministry_admin' ? '/ministry' : '/school';
   const stats = [
-    { icon: Building2, label: t('afghanistan.stats.totalSchools'), value: '۱۸٬۰۰۰+' },
-    { icon: Users, label: t('afghanistan.stats.totalStudents'), value: '۱۱٫۷ میلیون+' },
-    { icon: BookOpen, label: t('afghanistan.stats.totalTeachers'), value: '۲۲۰٬۰۰۰+' },
-    { icon: MapPin, label: t('afghanistan.stats.totalProvinces'), value: '۳۴' },
-    { icon: BarChart3, label: t('afghanistan.stats.totalDistricts'), value: '۴۲۱' },
+    { icon: Building2, label: t('afghanistan.stats.totalSchools'), value: 18_000, suffix: '+' },
+    { icon: Users, label: t('afghanistan.stats.totalStudents'), value: 11.7, suffix: ' میلیون+', fractionDigits: 1 },
+    { icon: BookOpen, label: t('afghanistan.stats.totalTeachers'), value: 220_000, suffix: '+' },
+    { icon: MapPin, label: t('afghanistan.stats.totalProvinces'), value: 34, suffix: '' },
+    { icon: BarChart3, label: t('afghanistan.stats.totalDistricts'), value: 421, suffix: '' },
   ];
   const features = [
     {
@@ -75,37 +77,27 @@ export default function Index() {
       </Helmet>
 
       <section className="landing-hero">
-        <img
-          src={schoolCourtyard}
-          alt="تصویر بازآفرینی‌شده از شاگردان در صحن یک مکتب افغانستان"
-          width={1536}
-          height={1024}
-          fetchPriority="high"
-          className="landing-hero-image"
-        />
-        <div className="landing-hero-shade" />
-
         <header className="landing-header">
           <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-5 py-4 sm:px-8">
             <Link to="/" className="landing-brand">
               <span className="landing-brand-mark"><School aria-hidden="true" /></span>
               <span className="min-w-0">
                 <span className="block text-sm font-bold sm:text-base">پل آموزش افغانستان</span>
-                <span className="hidden text-xs text-white/70 sm:block">پورتال داده‌های مکاتب</span>
+                <span className="hidden text-xs text-muted-foreground sm:block">پورتال داده‌های مکاتب</span>
               </span>
             </Link>
             <nav aria-label="منوی اصلی" className="flex shrink-0 items-center gap-1 sm:gap-3">
-              <Button asChild variant="ghost" className="hidden text-white hover:bg-white/10 hover:text-white sm:inline-flex">
+              <Button asChild variant="ghost" className="hidden text-foreground hover:bg-muted sm:inline-flex">
                 <Link to="/roadmap">نقشه راه</Link>
               </Button>
-              <ThemeToggle className="text-white hover:bg-white/10 hover:text-white" />
+              <ThemeToggle className="text-foreground hover:bg-muted" />
               {user ? (
                 <Button asChild size="sm" className="landing-header-cta">
                   <Link to={homeRoute}>دشبورد من</Link>
                 </Button>
               ) : (
                 <>
-                  <Button asChild variant="ghost" size="sm" className="text-white hover:bg-white/10 hover:text-white">
+                  <Button asChild variant="ghost" size="sm" className="text-foreground hover:bg-muted">
                     <Link to="/login">ورود</Link>
                   </Button>
                   <Button asChild size="sm" className="landing-header-cta">
@@ -117,19 +109,19 @@ export default function Index() {
           </div>
         </header>
 
-        <div className="landing-hero-inner mx-auto grid max-w-7xl items-center gap-12 px-5 pb-20 pt-32 sm:px-8 sm:pb-24 sm:pt-36 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16 lg:pb-32 lg:pt-40">
-          <div className="landing-copy text-hero-foreground">
+        <div className="landing-hero-inner mx-auto grid w-full max-w-7xl items-center gap-12 px-5 sm:px-8 md:grid-cols-[1.05fr_0.95fr] md:gap-8 lg:gap-16">
+          <div className="landing-copy">
             <p className="landing-eyebrow">
               <span className="landing-eyebrow-dot" />
-              از مکتب تا وزارت معارف
+              یک تصویر روشن از آموزش افغانستان
             </p>
-            <h1 className="landing-title mt-5 text-4xl font-bold leading-[1.35] sm:text-5xl lg:text-6xl">
-              آموزش را
-              <span className="landing-title-accent">به هم پیوند می‌دهیم.</span>
+            <h1 className="landing-title mt-5 font-bold">
+              از هر مکتب،
+              <span className="landing-title-accent">تا تصویری از آینده.</span>
             </h1>
-            <p className="mt-5 max-w-xl text-base leading-8 text-white/85 sm:text-lg sm:leading-9">
-              مکاتب، معلمان و مدیران را با اطلاعات دقیق و شفاف به هم پیوند می‌دهیم؛
-              برای آینده‌ای روشن‌تر در سراسر افغانستان.
+            <p className="mt-5 max-w-xl text-base leading-8 text-muted-foreground sm:text-lg sm:leading-9">
+              یک پورتال برای گردآوری و پیگیری داده‌های آموزشی؛ از مکتب و ولسوالی
+              تا ولایت و وزارت معارف.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Button asChild size="lg" className="landing-primary-cta">
@@ -144,31 +136,36 @@ export default function Index() {
             </div>
             <div className="landing-note mt-7">
               <span className="landing-note-line" />
-              <span>یک مسیر روشن برای اطلاعات آموزشی</span>
+              <span>اطلاعات دقیق، برای تصمیم‌گیری آگاهانه‌تر</span>
             </div>
           </div>
 
-          <div className="landing-flow-card" aria-label="پیوند سطوح آموزشی">
-            <div className="flex items-start justify-between gap-4">
-              <div>
-                <p className="text-sm font-semibold text-white/70">یک پورتال، همه‌ی سطح‌ها</p>
-                <p className="mt-1 text-xl font-bold text-white sm:text-2xl">هر گام، به هم پیوسته</p>
-              </div>
-              <span className="landing-flow-icon"><Network aria-hidden="true" /></span>
-            </div>
-            <div className="landing-flow-steps">
-              {educationLevels.map(({ icon: Icon, label }, index) => (
-                <div className="landing-flow-step" key={label}>
-                  <span className="landing-flow-step-icon"><Icon aria-hidden="true" /></span>
-                  <span>{label}</span>
-                  {index < educationLevels.length - 1 && <span className="landing-flow-connector" aria-hidden="true" />}
-                </div>
-              ))}
-            </div>
-            <p className="mt-5 border-t border-white/15 pt-4 text-sm leading-7 text-white/70">
-              اطلاعات از نزدیک‌ترین نقطه به شاگرد، تا تصویر ملی معارف.
-            </p>
-          </div>
+          <figure className="landing-visual">
+            <img
+              src={schoolCourtyard}
+              alt="تصویر بازآفرینی‌شده از شاگردان در صحن یک مکتب افغانستان"
+              width={1536}
+              height={1024}
+              fetchPriority="high"
+              className="landing-hero-image"
+            />
+            <figcaption className="landing-visual-caption">
+              <span className="landing-caption-icon"><Network aria-hidden="true" /></span>
+              <span>
+                <span className="block text-sm font-semibold">یک مسیر برای همه‌ی سطح‌ها</span>
+                <span className="landing-caption-levels">
+                  {educationLevels.map(({ icon: Icon, label }, index) => (
+                    <span className="landing-caption-level" key={label}>
+                      <Icon aria-hidden="true" />
+                      {label}
+                      {index < educationLevels.length - 1 && <span aria-hidden="true">·</span>}
+                    </span>
+                  ))}
+                </span>
+              </span>
+            </figcaption>
+            <span className="landing-visual-index" aria-hidden="true">آموزش · افغانستان</span>
+          </figure>
         </div>
       </section>
 
@@ -180,13 +177,18 @@ export default function Index() {
               <h2 id="impact-title" className="mt-2 text-xl font-bold sm:text-2xl">آینده‌ای که با هم می‌سازیم</h2>
             </div>
             <dl className="landing-stats">
-              {stats.map(({ icon: Icon, label, value }) => (
+              {stats.map(({ icon: Icon, label, value, suffix, fractionDigits }, order) => (
                 <div key={label} className="landing-stat">
                   <dt>
                     <Icon aria-hidden="true" />
                     <span>{label}</span>
                   </dt>
-                  <dd>{value}</dd>
+                  <AnimatedStatValue
+                    value={value}
+                    suffix={suffix}
+                    fractionDigits={fractionDigits}
+                    order={order}
+                  />
                 </div>
               ))}
             </dl>
@@ -209,11 +211,10 @@ export default function Index() {
           </div>
 
           <div className="landing-feature-grid">
-            {features.map(({ icon: Icon, eyebrow, title, description }, index) => (
+            {features.map(({ icon: Icon, eyebrow, title, description }) => (
               <article className="landing-feature-card" key={title}>
                 <div className="flex items-center justify-between gap-4">
                   <span className="landing-feature-icon"><Icon aria-hidden="true" /></span>
-                  <span className="landing-feature-number">۰{index + 1}</span>
                 </div>
                 <p className="mt-7 text-sm font-semibold text-primary">{eyebrow}</p>
                 <h3 className="mt-2 text-xl font-bold">{title}</h3>
@@ -228,9 +229,9 @@ export default function Index() {
           <div className="landing-demo">
             <div className="landing-demo-mark"><Play aria-hidden="true" /></div>
             <div className="min-w-0 flex-1">
-              <p className="text-sm font-semibold text-white/65">حالت نمایشی</p>
-              <h2 id="demo-title" className="mt-2 text-2xl font-bold text-white sm:text-3xl">از نگاه نقش خود ببینید</h2>
-              <p className="mt-2 max-w-2xl text-sm leading-7 text-white/75">مکتب، ولسوالی، ولایت یا وزارت معارف؛ تجربه‌ی هر سطح را در پورتال ببینید.</p>
+              <p className="landing-demo-kicker text-sm font-semibold">حالت نمایشی</p>
+              <h2 id="demo-title" className="landing-demo-title mt-2 text-2xl font-bold sm:text-3xl">از نگاه نقش خود ببینید</h2>
+              <p className="landing-demo-description mt-2 max-w-2xl text-sm leading-7">مکتب، ولسوالی، ولایت یا وزارت معارف؛ تجربه‌ی هر سطح را در پورتال ببینید.</p>
             </div>
             <Button asChild size="lg" className="landing-demo-cta">
               <Link to="/demo">شروع نمایش<ArrowUpLeft aria-hidden="true" /></Link>

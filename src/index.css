@@ -48,6 +48,8 @@
     --dur-modal: 220ms;
     --dur-page: 260ms;
     --dur-toast: 220ms;
+    --dur-count-up: 1500ms;
+    --dur-count-stagger: 90ms;
     --shadow-glow: 0 4px 16px -6px hsl(var(--primary) / 0.22);
     --shadow-elegant: 0 1px 2px hsl(30 20% 20% / 0.04), 0 4px 14px -6px hsl(30 25% 20% / 0.12);
   }
