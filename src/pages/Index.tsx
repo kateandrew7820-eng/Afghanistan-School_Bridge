@@ -120,8 +120,8 @@ export default function Index() {
               {isEnglish ? 'A clear view of education in Afghanistan' : 'یک تصویر روشن از آموزش افغانستان'}
             </p>
             <h1 className="landing-title mt-5 font-bold">
-              {isEnglish ? 'Every school.' : 'از هر مکتب,'}
-              <span className="landing-title-accent">{isEnglish ? 'A clearer future.' : 'تا تصویری از آینده.'}</span>
+              {isEnglish ? 'Every every school.' : 'از هر مکتب،'}
+              <span className="landing-title-accent">{isEnglish ? 'To a clearer future.' : 'تا تصویری از آینده.'}</span>
             </h1>
             <p className="mt-5 max-w-xl text-base leading-8 text-muted-foreground sm:text-lg sm:leading-9">
               {isEnglish
