@@ -5,8 +5,9 @@ import RoleLayout, { NavGroup } from './RoleLayout';
 import { ScopeChip } from '@/components/ScopeChip';
 import {
   LayoutDashboard, Inbox, Bell, FileDown, Calendar, MessageSquare,
-  MapPin, TrendingUp, Building2, UserCheck,
+  MapPin, Map, TrendingUp, Building2, UserCheck,
 } from 'lucide-react';
+import { useLocalization } from '@/contexts/LocalizationContext';
 
 
 interface Props {
@@ -16,29 +17,32 @@ interface Props {
 
 export default function ProvinceLayout({ children, fullBleed = false }: Props) {
   const { t } = useTranslation();
+  const { language } = useLocalization();
+  const isEnglish = language === 'en';
   const { profile } = useAuth();
   const openCommand = () => window.dispatchEvent(new Event('open-command-palette'));
 
   const groups: NavGroup[] = [
     {
-      label: 'کار من',
+      label: isEnglish ? 'My work' : 'کار من',
       items: [
         { href: '/province', icon: LayoutDashboard, label: t('navigation.dashboard') },
-        { href: '/province/inbox', icon: Inbox, label: 'صندوق تأیید' },
-        { href: '/province/profile-reviews', icon: UserCheck, label: 'تأیید کاربران' },
-        { href: '/chat', icon: MessageSquare, label: 'گفتگو' },
+        { href: '/province/inbox', icon: Inbox, label: isEnglish ? 'Approval inbox' : 'صندوق تأیید' },
+        { href: '/province/profile-reviews', icon: UserCheck, label: isEnglish ? 'User approvals' : 'تأیید کاربران' },
+        { href: '/chat', icon: MessageSquare, label: isEnglish ? 'Chat' : 'گفتگو' },
       ],
     },
     {
-      label: 'داده‌ها',
+      label: isEnglish ? 'Data' : 'داده‌ها',
       items: [
+        { href: '/map', icon: Map, label: isEnglish ? 'Education map' : 'نقشه معارف' },
         { href: '/province/districts', icon: MapPin, label: t('province.districtOverview') },
-        { href: '/province/schools', icon: Building2, label: 'مکاتب ولایت' },
+        { href: '/province/schools', icon: Building2, label: isEnglish ? 'Provincial schools' : 'مکاتب ولایت' },
         { href: '/province/analytics', icon: TrendingUp, label: t('province.analytics') },
       ],
     },
     {
-      label: 'منابع',
+      label: isEnglish ? 'Resources' : 'منابع',
       items: [
         { href: '/province/announcements', icon: Bell, label: t('navigation.announcements') },
         { href: '/province/documents', icon: FileDown, label: t('navigation.documents') },
@@ -51,7 +55,7 @@ export default function ProvinceLayout({ children, fullBleed = false }: Props) {
     <>
       <RoleLayout
         homeHref="/province"
-        navAriaLabel="منوی ولایت"
+        navAriaLabel={isEnglish ? 'Provincial menu' : 'منوی ولایت'}
         brand={{
           icon: MapPin,
           title: profile?.province || t('navigation.provinceName'),

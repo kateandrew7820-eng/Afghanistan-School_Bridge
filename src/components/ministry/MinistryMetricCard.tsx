@@ -2,6 +2,7 @@ import type { LucideIcon } from 'lucide-react';
 import { Card } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
+import { useLocalization } from '@/contexts/LocalizationContext';
 
 type MetricTone = 'primary' | 'success' | 'warning' | 'info';
 
@@ -33,7 +34,8 @@ export function MinistryMetricCard({
   loading = false,
   className,
 }: MinistryMetricCardProps) {
-  const displayValue = typeof value === 'number' ? value.toLocaleString('fa-AF') : value;
+  const { language } = useLocalization();
+  const displayValue = typeof value === 'number' ? value.toLocaleString(language === 'en' ? 'en-US' : 'fa-AF') : value;
 
   return (
     <Card

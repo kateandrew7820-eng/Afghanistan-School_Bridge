@@ -17,9 +17,12 @@ import {
   Check, X, ArrowLeft, Eye,
 } from 'lucide-react';
 import { format } from 'date-fns';
+import { useLocalization } from '@/contexts/LocalizationContext';
 
 export default function DistrictDashboard() {
   const { profile } = useAuth();
+  const { language } = useLocalization();
+  const isEnglish = language === 'en';
   const district = profile?.district ?? undefined;
 
   const { data, loading, error, refetch } = useSubmissions({ district, enabled: !!district });
@@ -57,15 +60,17 @@ export default function DistrictDashboard() {
       {/* Header */}
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">داشبورد ولسوالی</h1>
+          <h1 className="text-2xl font-bold tracking-tight">{isEnglish ? 'District dashboard' : 'داشبورد ولسوالی'}</h1>
           <p className="text-sm text-muted-foreground mt-1">
-            خلاصه فعالیت و کارهای در انتظار برای {district ?? 'ولسوالی شما'}
+            {isEnglish
+              ? `Activity summary and pending work for ${district ?? 'your district'}`
+              : `خلاصه فعالیت و کارهای در انتظار برای ${district ?? 'ولسوالی شما'}`}
           </p>
         </div>
         <Button asChild variant="outline" size="sm">
           <Link to="/district/verify">
             <CheckCircle2 className="h-4 w-4 me-1.5" />
-            بازکردن صندوق تأیید
+            {isEnglish ? 'Open approval inbox' : 'بازکردن صندوق تأیید'}
           </Link>
         </Button>
       </header>
@@ -74,28 +79,28 @@ export default function DistrictDashboard() {
       {error && (
         <div className="bg-destructive/10 border border-destructive/30 text-destructive px-4 py-3 rounded-lg flex justify-between items-center">
           <span className="text-sm">{error}</span>
-          <button onClick={() => refetch()} className="text-sm underline hover:no-underline">تلاش دوباره</button>
+          <button onClick={() => refetch()} className="text-sm underline hover:no-underline">{isEnglish ? 'Try again' : 'تلاش دوباره'}</button>
         </div>
       )}
 
       {/* KPIs */}
-      <section aria-label="شاخص‌های کلیدی" className="grid grid-cols-2 md:grid-cols-4 gap-3">
+      <section aria-label={isEnglish ? 'Key indicators' : 'شاخص‌های کلیدی'} className="grid grid-cols-2 md:grid-cols-4 gap-3">
         <KpiCard
-          label="مکاتب فعال" value={data?.activeSchoolCount}
+          label={isEnglish ? 'Active schools' : 'مکاتب فعال'} value={data?.activeSchoolCount}
           icon={School} tone="info" loading={loading}
-          to="/district/schools" hint="مکاتب ولسوالی شما"
+          to="/district/schools" hint={isEnglish ? 'Schools in your district' : 'مکاتب ولسوالی شما'}
         />
         <KpiCard
-          label="مجموع ارسال‌ها" value={stats?.total}
+          label={isEnglish ? 'Total submissions' : 'مجموع ارسال‌ها'} value={stats?.total}
           icon={BarChart3} tone="default" loading={loading}
-          hint={`${completionRate}% تأیید شده`}
+          hint={isEnglish ? `${completionRate}% approved` : `${completionRate}% تأیید شده`}
         />
         <KpiCard
-          label="تأیید شده" value={stats?.approved}
+          label={isEnglish ? 'Approved' : 'تأیید شده'} value={stats?.approved}
           icon={CheckCircle2} tone="success" loading={loading}
         />
         <KpiCard
-          label="در انتظار" value={stats?.pending}
+          label={isEnglish ? 'Pending' : 'در انتظار'} value={stats?.pending}
           icon={Clock} tone="warning" loading={loading}
           to="/district/verify"
         />
@@ -109,7 +114,7 @@ export default function DistrictDashboard() {
           <CardHeader className="flex flex-row items-center justify-between pb-3">
             <div className="flex items-center gap-2">
               <Inbox className="h-4 w-4 text-primary" />
-              <CardTitle className="text-sm font-semibold">نیازمند اقدام</CardTitle>
+              <CardTitle className="text-sm font-semibold">{isEnglish ? 'Needs action' : 'نیازمند اقدام'}</CardTitle>
               {pendingItems.length > 0 && (
                 <span className="text-[10px] font-bold bg-warning/15 text-warning px-1.5 py-0.5 rounded-full">
                   {pendingItems.length}
@@ -118,7 +123,7 @@ export default function DistrictDashboard() {
             </div>
             <Button asChild variant="ghost" size="sm" className="text-xs">
               <Link to="/district/verify">
-                مشاهده همه <ArrowLeft className="h-3 w-3 ms-1" />
+                {isEnglish ? 'View all' : 'مشاهده همه'} <ArrowLeft className="h-3 w-3 ms-1" />
               </Link>
             </Button>
           </CardHeader>
@@ -130,8 +135,8 @@ export default function DistrictDashboard() {
             ) : pendingItems.length === 0 ? (
               <EmptyState
                 icon={CheckCircle2}
-                title="همه چیز در جریان است"
-                description="هیچ ارسال در انتظار بررسی وجود ندارد."
+                title={isEnglish ? 'Everything is up to date' : 'همه چیز در جریان است'}
+                description={isEnglish ? 'There are no submissions awaiting review.' : 'هیچ ارسال در انتظار بررسی وجود ندارد.'}
               />
             ) : (
               pendingItems.map((s) => (
@@ -147,7 +152,7 @@ export default function DistrictDashboard() {
                       <StatusBadge status={s.status} size="sm" />
                     </div>
                     <p className="text-xs text-muted-foreground truncate">
-                      {(s as any).schools?.name ?? 'مکتب نامشخص'} • {format(new Date(s.created_at), 'd MMM، HH:mm')}
+                      {(s as any).schools?.name ?? (isEnglish ? 'Unknown school' : 'مکتب نامشخص')} • {format(new Date(s.created_at), isEnglish ? 'MMM d, HH:mm' : 'd MMM، HH:mm')}
                     </p>
                   </div>
                   <div className="flex items-center gap-1 shrink-0">

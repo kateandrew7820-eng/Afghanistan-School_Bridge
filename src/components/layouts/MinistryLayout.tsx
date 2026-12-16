@@ -6,6 +6,7 @@ import {
   LayoutDashboard, Inbox, Bell, FileDown,
   School, Map, Users, TrendingUp, Download, Building2, MessageSquare,
 } from 'lucide-react';
+import { useLocalization } from '@/contexts/LocalizationContext';
 
 
 interface Props {
@@ -15,26 +16,29 @@ interface Props {
 
 export default function MinistryLayout({ children, fullBleed = false }: Props) {
   const { t } = useTranslation();
+  const { language } = useLocalization();
+  const isEnglish = language === 'en';
   const openCommand = () => window.dispatchEvent(new Event('open-command-palette'));
 
   const groups: NavGroup[] = [
     {
-      label: 'کار من',
+      label: isEnglish ? 'My work' : 'کار من',
       items: [
         { href: '/ministry', icon: LayoutDashboard, label: t('navigation.dashboard') },
-        { href: '/ministry/inbox', icon: Inbox, label: 'صندوق تأیید' },
-        { href: '/chat', icon: MessageSquare, label: 'گفتگو' },
+        { href: '/ministry/inbox', icon: Inbox, label: isEnglish ? 'Approval inbox' : 'صندوق تأیید' },
+        { href: '/chat', icon: MessageSquare, label: isEnglish ? 'Chat' : 'گفتگو' },
       ],
     },
     {
-      label: 'بینش‌ها',
+      label: isEnglish ? 'Insights' : 'بینش‌ها',
       items: [
         { href: '/ministry/analytics', icon: TrendingUp, label: t('province.analytics') },
         { href: '/ministry/provinces', icon: Map, label: t('ministry.allProvinces') },
+        { href: '/map', icon: Map, label: isEnglish ? 'Afghanistan map' : 'نقشه معارف' },
       ],
     },
     {
-      label: 'مدیریت',
+      label: isEnglish ? 'Management' : 'مدیریت',
       items: [
         { href: '/ministry/schools', icon: School, label: t('ministry.allSchools') },
         { href: '/ministry/users', icon: Users, label: t('ministry.userManagement') },
@@ -49,10 +53,10 @@ export default function MinistryLayout({ children, fullBleed = false }: Props) {
     <>
       <RoleLayout
         homeHref="/ministry"
-        navAriaLabel="منوی وزارت"
+        navAriaLabel={isEnglish ? 'Ministry menu' : 'منوی وزارت'}
         brand={{
           icon: Building2,
-          title: 'وزارت معارف',
+          title: isEnglish ? 'Ministry of Education' : 'وزارت معارف',
           subtitle: t('roles.ministry_admin'),
         }}
         groups={groups}

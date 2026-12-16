@@ -10,8 +10,8 @@ interface LocalizationContextType {
 const LocalizationContext = createContext<LocalizationContextType | undefined>(undefined);
 
 export function LocalizationProvider({ children }: { children: React.ReactNode }) {
-  const [language, setLanguageState] = useState('fa');
-  const [isRTL, setIsRTL] = useState(true);
+  const [language, setLanguageState] = useState(() => localStorage.getItem('language') || 'fa');
+  const [isRTL, setIsRTL] = useState(() => (localStorage.getItem('language') || 'fa') === 'fa');
   const { i18n } = useTranslationBase();
 
   const setLanguage = (lang: string) => {

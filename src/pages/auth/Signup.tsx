@@ -13,6 +13,7 @@ import { PasswordField } from "@/components/auth/PasswordField";
 import { PasswordStrengthMeter, getPasswordStrength } from "@/components/auth/PasswordStrengthMeter";
 import { useCooldown } from "@/hooks/useCooldown";
 import { supabase } from "@/integrations/supabase/client";
+import { useLocalization } from "@/contexts/LocalizationContext";
 
 const emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -22,6 +23,8 @@ export default function SignupPage() {
   const navigate = useNavigate();
   const { signUp } = useAuth();
   const { toast } = useToast();
+  const { language } = useLocalization();
+  const isEnglish = language === 'en';
   const guard = useRef(false);
 
   const [step, setStep] = useState<Step>(0);
@@ -37,19 +40,19 @@ export default function SignupPage() {
   const validateStep0 = () => {
     const e: typeof errors = {};
     const name = fullName.trim();
-    if (!name) e.name = "نام مکمل لازم است";
-    else if (name.split(/\s+/).length < 2) e.name = "نام و تخلص خود را وارد کنید";
+    if (!name) e.name = isEnglish ? "Full name is required" : "نام مکمل لازم است";
+    else if (name.split(/\s+/).length < 2) e.name = isEnglish ? "Enter your first and last name" : "نام و تخلص خود را وارد کنید";
     const em = email.trim();
-    if (!em || !emailRe.test(em)) e.email = "لطفاً یک ایمیل معتبر وارد کنید";
+    if (!em || !emailRe.test(em)) e.email = isEnglish ? "Enter a valid email address" : "لطفاً یک ایمیل معتبر وارد کنید";
     setErrors(e);
     return Object.keys(e).length === 0;
   };
 
   const validateStep1 = () => {
     const e: typeof errors = {};
-    if (password.length < 6) e.password = "رمز عبور حداقل ۶ حرف باشد";
-    else if (getPasswordStrength(password).score < 2) e.password = "رمز عبور بسیار ضعیف است";
-    if (password !== confirm) e.confirm = "رمز عبور مطابقت ندارد";
+    if (password.length < 6) e.password = isEnglish ? "Password must contain at least 6 characters" : "رمز عبور حداقل ۶ حرف باشد";
+    else if (getPasswordStrength(password).score < 2) e.password = isEnglish ? "Choose a stronger password" : "رمز عبور بسیار ضعیف است";
+    if (password !== confirm) e.confirm = isEnglish ? "Passwords do not match" : "رمز عبور مطابقت ندارد";
     setErrors(e);
     return Object.keys(e).length === 0;
   };
@@ -73,7 +76,7 @@ export default function SignupPage() {
         setErrors({ email: msg });
         return;
       }
-      toast({ title: "ثبت‌نام ناموفق", description: msg, variant: "destructive" });
+      toast({ title: isEnglish ? "Sign-up failed" : "ثبت‌نام ناموفق", description: msg, variant: "destructive" });
       return;
     }
     resend.start();
@@ -88,27 +91,29 @@ export default function SignupPage() {
       options: { emailRedirectTo: `${window.location.origin}/auth/callback` },
     });
     if (error) {
-      toast({ title: "خطا", description: sanitizeError(error), variant: "destructive" });
+      toast({ title: isEnglish ? "Error" : "خطا", description: sanitizeError(error), variant: "destructive" });
       return;
     }
     resend.start();
-    toast({ title: "ایمیل تأیید دوباره ارسال شد" });
+    toast({ title: isEnglish ? "Verification email sent again" : "ایمیل تأیید دوباره ارسال شد" });
   };
 
   return (
-    <AuthShell title="ایجاد حساب" description="ساخت حساب جدید در پورتال مکاتب" showStats={step === 0}>
+    <AuthShell title={isEnglish ? "Create account" : "ایجاد حساب"} description={isEnglish ? "Create a new school portal account" : "ساخت حساب جدید در پورتال مکاتب"} showStats={step === 0}>
       <Card className="border-border/60 shadow-elegant backdrop-blur supports-[backdrop-filter]:bg-card/80">
         <CardHeader className="space-y-3">
           <Steps current={step} />
           <CardTitle className="text-2xl">
-            {step === 0 ? "حساب جدید" : step === 1 ? "ایمنی حساب" : "ایمیل خود را بررسی کنید"}
+            {isEnglish
+              ? (step === 0 ? "Create an account" : step === 1 ? "Secure your account" : "Check your email")
+              : (step === 0 ? "حساب جدید" : step === 1 ? "ایمنی حساب" : "ایمیل خود را بررسی کنید")}
           </CardTitle>
           <CardDescription>
             {step === 0
-              ? "نام و ایمیل خود را وارد کنید"
+              ? (isEnglish ? "Enter your name and email" : "نام و ایمیل خود را وارد کنید")
               : step === 1
-              ? "یک رمز عبور قوی انتخاب کنید"
-              : "لینک تأیید به ایمیل شما ارسال شد"}
+              ? (isEnglish ? "Choose a strong password" : "یک رمز عبور قوی انتخاب کنید")
+              : (isEnglish ? "A verification link has been sent to your email" : "لینک تأیید به ایمیل شما ارسال شد")}
           </CardDescription>
         </CardHeader>
 
@@ -125,11 +130,11 @@ export default function SignupPage() {
               <div className="space-y-2">
                 <Label htmlFor="su-name" className="flex items-center gap-2">
                   <User className="h-4 w-4 text-muted-foreground" />
-                  نام مکمل
+                  {isEnglish ? "Full name" : "نام مکمل"}
                 </Label>
                 <Input
                   id="su-name"
-                  placeholder="محمد احمدی"
+                  placeholder={isEnglish ? "Mohammad Ahmadi" : "محمد احمدی"}
                   value={fullName}
                   onChange={(e) => {
                     setFullName(e.target.value);
@@ -149,7 +154,7 @@ export default function SignupPage() {
               <div className="space-y-2">
                 <Label htmlFor="su-email" className="flex items-center gap-2">
                   <Mail className="h-4 w-4 text-muted-foreground" />
-                  ایمیل
+                  {isEnglish ? "Email" : "ایمیل"}
                 </Label>
                 <Input
                   id="su-email"
@@ -174,14 +179,14 @@ export default function SignupPage() {
               </div>
 
               <Button type="submit" className="w-full h-11 font-semibold shadow-glow">
-                ادامه
+                {isEnglish ? "Continue" : "ادامه"}
                 <ArrowLeft className="mr-2 h-4 w-4" />
               </Button>
 
               <Button asChild type="button" variant="ghost" className="w-full h-10 text-sm">
                 <Link to="/login">
                   <ArrowRight className="ml-1 h-3.5 w-3.5" />
-                  بازگشت به ورود
+                  {isEnglish ? "Back to sign in" : "بازگشت به ورود"}
                 </Link>
               </Button>
             </form>
@@ -198,7 +203,7 @@ export default function SignupPage() {
             >
               <PasswordField
                 id="su-pass"
-                label="رمز عبور"
+                label={isEnglish ? "Password" : "رمز عبور"}
                 placeholder="••••••••"
                 autoComplete="new-password"
                 value={password}
@@ -207,7 +212,7 @@ export default function SignupPage() {
                   if (errors.password) setErrors((p) => ({ ...p, password: undefined }));
                 }}
                 error={errors.password}
-                hint="حداقل ۶ حرف، بهتر است شامل حروف بزرگ، اعداد و علامت باشد"
+                hint={isEnglish ? "Use at least 6 characters, including uppercase letters, numbers, and symbols." : "حداقل ۶ حرف، بهتر است شامل حروف بزرگ، اعداد و علامت باشد"}
                 showCapsLockWarning
                 disabled={loading}
               />
@@ -216,7 +221,7 @@ export default function SignupPage() {
 
               <PasswordField
                 id="su-pass2"
-                label="تأیید رمز عبور"
+                label={isEnglish ? "Confirm password" : "تأیید رمز عبور"}
                 placeholder="••••••••"
                 autoComplete="new-password"
                 value={confirm}
@@ -231,7 +236,7 @@ export default function SignupPage() {
               {confirm && !errors.confirm && password === confirm && (
                 <p className="text-xs text-success flex items-center gap-1">
                   <CheckCircle2 className="h-3 w-3" />
-                  رمز عبور مطابقت دارد
+                  {isEnglish ? "Passwords match" : "رمز عبور مطابقت دارد"}
                 </p>
               )}
 
@@ -239,10 +244,10 @@ export default function SignupPage() {
                 {loading ? (
                   <>
                     <Loader2 className="ml-2 h-4 w-4 animate-spin" />
-                    در حال ایجاد حساب…
+                    {isEnglish ? "Creating account…" : "در حال ایجاد حساب…"}
                   </>
                 ) : (
-                  "ایجاد حساب"
+                  isEnglish ? "Create account" : "ایجاد حساب"
                 )}
               </Button>
 
@@ -254,7 +259,7 @@ export default function SignupPage() {
                 disabled={loading}
               >
                 <ArrowRight className="ml-1 h-3.5 w-3.5" />
-                مرحله قبل
+                {isEnglish ? "Previous step" : "مرحله قبل"}
               </Button>
             </form>
           )}
@@ -266,14 +271,14 @@ export default function SignupPage() {
               </div>
               <div className="space-y-2">
                 <p className="text-sm text-muted-foreground leading-relaxed">
-                  یک لینک تأیید به{" "}
-                  <strong dir="ltr" className="text-foreground">{email}</strong> ارسال شد.
-                  لطفاً روی لینک کلیک کنید تا حساب شما فعال شود.
+                  {isEnglish
+                    ? <>A verification link was sent to <strong dir="ltr" className="text-foreground">{email}</strong>. Open the link to activate your account.</>
+                    : <>یک لینک تأیید به <strong dir="ltr" className="text-foreground">{email}</strong> ارسال شد. لطفاً روی لینک کلیک کنید تا حساب شما فعال شود.</>}
                 </p>
               </div>
               <div className="bg-muted/50 rounded-lg p-3 text-[11px] text-muted-foreground space-y-1 text-right">
-                <p>• ایمیل ممکن است در پوشه Spam باشد</p>
-                <p>• لینک تأیید تا ۲۴ ساعت معتبر است</p>
+                <p>{isEnglish ? "• Check your Spam or Junk folder" : "• ایمیل ممکن است در پوشه Spam باشد"}</p>
+                <p>{isEnglish ? "• The verification link is valid for 24 hours" : "• لینک تأیید تا ۲۴ ساعت معتبر است"}</p>
               </div>
               <div className="flex flex-col gap-2 pt-1">
                 <Button
@@ -282,10 +287,12 @@ export default function SignupPage() {
                   disabled={resend.isActive}
                   className="h-11"
                 >
-                  {resend.isActive ? `ارسال مجدد در ${resend.remaining}s` : "ارسال مجدد لینک"}
+                  {isEnglish
+                    ? (resend.isActive ? `Send again in ${resend.remaining}s` : "Send verification link again")
+                    : (resend.isActive ? `ارسال مجدد در ${resend.remaining}s` : "ارسال مجدد لینک")}
                 </Button>
                 <Button asChild variant="ghost" className="h-10 text-sm">
-                  <Link to="/login">بازگشت به ورود</Link>
+                  <Link to="/login">{isEnglish ? "Back to sign in" : "بازگشت به ورود"}</Link>
                 </Button>
               </div>
             </div>
@@ -297,8 +304,10 @@ export default function SignupPage() {
 }
 
 function Steps({ current }: { current: Step }) {
+  const { language } = useLocalization();
+  const isEnglish = language === 'en';
   return (
-    <div className="flex items-center justify-center gap-2" aria-label="پیشرفت ثبت‌نام">
+    <div className="flex items-center justify-center gap-2" aria-label={isEnglish ? "Sign-up progress" : "پیشرفت ثبت‌نام"}>
       {[0, 1, 2].map((i) => (
         <div
           key={i}

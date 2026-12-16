@@ -77,6 +77,7 @@ const MinistryInbox = lazy(() => import("./pages/ministry/Inbox"));
 const MinistryUsers = lazy(() => import("./pages/ministry/Users"));
 const MinistryExport = lazy(() => import("./pages/ministry/Export"));
 const MinistryRegions = lazy(() => import("./pages/ministry/Regions"));
+const EducationMapPage = lazy(() => import("./pages/EducationMap"));
 
 
 // Legacy Admin Pages (will be used under ministry) - Lazy loaded
@@ -92,6 +93,41 @@ function LoadingFallback() {
       <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
     </div>
   );
+}
+
+function EducationMapRoute() {
+  const { user, roleTier } = useAuth();
+  if (!user) return <Navigate to="/login" replace />;
+  const content = <Suspense fallback={<LoadingFallback />}><EducationMapPage /></Suspense>;
+
+  switch (roleTier) {
+    case 'district':
+      return (
+        <ProtectedRoute allowedTier="district">
+          <DistrictLayout>{content}</DistrictLayout>
+        </ProtectedRoute>
+      );
+    case 'province':
+      return (
+        <ProtectedRoute allowedTier="province">
+          <ProvinceLayout>{content}</ProvinceLayout>
+        </ProtectedRoute>
+      );
+    case 'ministry':
+      return (
+        <ProtectedRoute allowedTier="ministry">
+          <MinistryLayout>{content}</MinistryLayout>
+        </ProtectedRoute>
+      );
+    case 'school':
+      return (
+        <ProtectedRoute allowedTier="school">
+          <SchoolLayout>{content}</SchoolLayout>
+        </ProtectedRoute>
+      );
+    default:
+      return <AccessError type="missing_role" />;
+  }
 }
 
 function MinistryProfileReviewsRedirect() {
@@ -215,6 +251,7 @@ function AppRoutes() {
           {user ? <ChatRoute /> : <Navigate to="/login" replace />}
         </Suspense>
       } />
+      <Route path="/map" element={<EducationMapRoute />} />
 
       {/* Demo Mode - Choose role and see dashboards without auth */}
       <Route path="/demo" element={<Suspense fallback={<LoadingFallback />}><Demo /></Suspense>} />

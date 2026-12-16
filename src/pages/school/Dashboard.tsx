@@ -12,9 +12,12 @@ import {
 } from '@/components/school/SchoolDashboardSections';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
+import { useLocalization } from '@/contexts/LocalizationContext';
 
 export default function SchoolDashboard() {
   const { profile } = useAuth();
+  const { language, isRTL } = useLocalization();
+  const isEnglish = language === 'en';
   const submissions = useSubmissions({
     school_id: profile?.school_id ?? undefined,
     enabled: !!profile?.school_id,
@@ -30,7 +33,7 @@ export default function SchoolDashboard() {
   };
 
   return (
-    <div className="space-y-6" dir="rtl">
+    <div className="space-y-6" dir={isRTL ? 'rtl' : 'ltr'}>
       {dashboard.isLoading ? (
         <Skeleton className="h-52 w-full rounded-2xl" />
       ) : (
@@ -45,9 +48,9 @@ export default function SchoolDashboard() {
 
       {error && (
         <div role="alert" className="flex flex-col gap-3 rounded-xl border border-destructive/30 bg-destructive/10 px-4 py-3 text-destructive sm:flex-row sm:items-center sm:justify-between">
-          <span className="text-sm">بعضی معلومات مکتب بارگیری نشد. معلومات موجود همچنان نمایش داده می‌شود.</span>
+          <span className="text-sm">{isEnglish ? 'Some school information could not be loaded. Available information is still shown.' : 'بعضی معلومات مکتب بارگیری نشد. معلومات موجود همچنان نمایش داده می‌شود.'}</span>
           <Button variant="ghost" size="sm" onClick={() => void refetch()} className="text-destructive hover:bg-destructive/10 hover:text-destructive">
-            تلاش دوباره
+            {isEnglish ? 'Try again' : 'تلاش دوباره'}
           </Button>
         </div>
       )}

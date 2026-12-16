@@ -5,8 +5,9 @@ import RoleLayout, { NavGroup } from './RoleLayout';
 import { ScopeChip } from '@/components/ScopeChip';
 import {
   LayoutDashboard, Bell, FileDown, Calendar, MessageSquare,
-  School, Inbox, MapPin, UserCheck,
+  School, Inbox, MapPin, Map, UserCheck,
 } from 'lucide-react';
+import { useLocalization } from '@/contexts/LocalizationContext';
 
 
 interface Props {
@@ -16,27 +17,30 @@ interface Props {
 
 export default function DistrictLayout({ children, fullBleed = false }: Props) {
   const { t } = useTranslation();
+  const { language } = useLocalization();
+  const isEnglish = language === 'en';
   const { profile } = useAuth();
   const openCommand = () => window.dispatchEvent(new Event('open-command-palette'));
 
   const groups: NavGroup[] = [
     {
-      label: 'کار من',
+      label: isEnglish ? 'My work' : 'کار من',
       items: [
         { href: '/district', icon: LayoutDashboard, label: t('navigation.dashboard') },
-        { href: '/district/inbox', icon: Inbox, label: 'صندوق تأیید' },
-        { href: '/district/profile-reviews', icon: UserCheck, label: 'تأیید کاربران' },
-        { href: '/chat', icon: MessageSquare, label: 'گفتگو' },
+        { href: '/district/inbox', icon: Inbox, label: isEnglish ? 'Approval inbox' : 'صندوق تأیید' },
+        { href: '/district/profile-reviews', icon: UserCheck, label: isEnglish ? 'User approvals' : 'تأیید کاربران' },
+        { href: '/chat', icon: MessageSquare, label: isEnglish ? 'Chat' : 'گفتگو' },
       ],
     },
     {
-      label: 'داده‌ها',
+      label: isEnglish ? 'Data' : 'داده‌ها',
       items: [
+        { href: '/map', icon: Map, label: isEnglish ? 'Education map' : 'نقشه معارف' },
         { href: '/district/schools', icon: School, label: t('district.schoolsManagement') },
       ],
     },
     {
-      label: 'منابع',
+      label: isEnglish ? 'Resources' : 'منابع',
       items: [
         { href: '/district/announcements', icon: Bell, label: t('navigation.announcements') },
         { href: '/district/documents', icon: FileDown, label: t('navigation.documents') },
@@ -49,7 +53,7 @@ export default function DistrictLayout({ children, fullBleed = false }: Props) {
     <>
       <RoleLayout
         homeHref="/district"
-        navAriaLabel="منوی ولسوالی"
+        navAriaLabel={isEnglish ? 'District menu' : 'منوی ولسوالی'}
         brand={{
           icon: MapPin,
           title: profile?.district || t('navigation.districtName'),

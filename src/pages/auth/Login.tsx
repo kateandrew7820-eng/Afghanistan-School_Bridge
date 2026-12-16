@@ -11,6 +11,7 @@ import { sanitizeError } from "@/lib/sanitizeError";
 import { AuthShell } from "@/components/auth/AuthShell";
 import { PasswordField } from "@/components/auth/PasswordField";
 import { getPostAuthRoute } from "@/lib/authRouting";
+import { useLocalization } from "@/contexts/LocalizationContext";
 
 const emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -18,6 +19,8 @@ export default function LoginPage() {
   const navigate = useNavigate();
   const { signIn, signOut, user, profile, profileLoading, roleTier, setDevQuickMode } = useAuth();
   const { toast } = useToast();
+  const { language } = useLocalization();
+  const isEnglish = language === 'en';
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -38,9 +41,9 @@ export default function LoginPage() {
 
       const next: typeof errors = {};
       const em = email.trim();
-      if (!em || !emailRe.test(em)) next.email = "لطفاً یک ایمیل معتبر وارد کنید";
-      if (!password) next.password = "رمز عبور لازم است";
-      else if (password.length < 6) next.password = "رمز عبور حداقل ۶ حرف باشد";
+      if (!em || !emailRe.test(em)) next.email = isEnglish ? "Enter a valid email address" : "لطفاً یک ایمیل معتبر وارد کنید";
+      if (!password) next.password = isEnglish ? "Password is required" : "رمز عبور لازم است";
+      else if (password.length < 6) next.password = isEnglish ? "Password must contain at least 6 characters" : "رمز عبور حداقل ۶ حرف باشد";
       if (Object.keys(next).length) {
         setErrors(next);
         if (next.email) emailRef.current?.focus();
@@ -66,7 +69,7 @@ export default function LoginPage() {
         return;
       }
 
-      toast({ title: "خوش آمدید 🎉", description: "در حال انتقال به داشبورد…" });
+      toast({ title: isEnglish ? "Welcome" : "خوش آمدید 🎉", description: isEnglish ? "Opening your dashboard…" : "در حال انتقال به داشبورد…" });
       return;
     },
     [email, password, signIn, navigate, toast]
@@ -74,14 +77,14 @@ export default function LoginPage() {
 
   return (
     <AuthShell
-      title="ورود"
-      description="ورود به پورتال داده‌های مکاتب افغانستان"
+      title={isEnglish ? "Sign in" : "ورود"}
+      description={isEnglish ? "Sign in to the Afghanistan School Data Portal" : "ورود به پورتال داده‌های مکاتب افغانستان"}
       showStats
     >
       <Card className="border-border/60 shadow-elegant backdrop-blur supports-[backdrop-filter]:bg-card/80">
         <CardHeader className="space-y-1">
-          <CardTitle className="text-2xl">خوش آمدید</CardTitle>
-          <CardDescription>برای دسترسی به داشبورد وارد شوید</CardDescription>
+          <CardTitle className="text-2xl">{isEnglish ? "Welcome" : "خوش آمدید"}</CardTitle>
+          <CardDescription>{isEnglish ? "Sign in to access your dashboard" : "برای دسترسی به داشبورد وارد شوید"}</CardDescription>
         </CardHeader>
 
         <CardContent className="space-y-4">
@@ -91,9 +94,9 @@ export default function LoginPage() {
               aria-live="polite"
               className="flex flex-col items-start gap-3 rounded-lg border border-warning/30 bg-warning/10 px-3 py-3 text-sm text-foreground"
             >
-              <p>حساب قبلی شما رد شده است. لطفاً با یک حساب دیگر وارد شوید یا از دکمه خروج استفاده نمایید.</p>
+              <p>{isEnglish ? "Your previous account was rejected. Sign in with another account or sign out." : "حساب قبلی شما رد شده است. لطفاً با یک حساب دیگر وارد شوید یا از دکمه خروج استفاده نمایید."}</p>
               <Button type="button" variant="outline" size="sm" onClick={signOut}>
-                خروج از حساب قبلی
+                {isEnglish ? "Sign out of previous account" : "خروج از حساب قبلی"}
               </Button>
             </div>
           )}
@@ -113,7 +116,7 @@ export default function LoginPage() {
             <div className="space-y-2">
               <Label htmlFor="signin-email" className="flex items-center gap-2">
                 <Mail className="h-4 w-4 text-muted-foreground" />
-                ایمیل
+                {isEnglish ? "Email" : "ایمیل"}
               </Label>
               <Input
                 ref={emailRef}
@@ -142,7 +145,7 @@ export default function LoginPage() {
 
             <PasswordField
               id="signin-password"
-              label="رمز عبور"
+              label={isEnglish ? "Password" : "رمز عبور"}
               placeholder="••••••••"
               autoComplete="current-password"
               showCapsLockWarning
@@ -160,7 +163,7 @@ export default function LoginPage() {
                 to="/forgot-password"
                 className="text-xs text-muted-foreground hover:text-primary transition"
               >
-                رمز عبور را فراموش کرده‌اید؟
+                {isEnglish ? "Forgot password?" : "رمز عبور را فراموش کرده‌اید؟"}
               </Link>
             </div>
 
@@ -172,11 +175,11 @@ export default function LoginPage() {
               {loading ? (
                 <>
                   <Loader2 className="ml-2 h-4 w-4 animate-spin" />
-                  در حال ورود…
+                  {isEnglish ? "Signing in…" : "در حال ورود…"}
                 </>
               ) : (
                 <>
-                  ورود
+                  {isEnglish ? "Sign in" : "ورود"}
                   <ArrowLeft className="mr-2 h-4 w-4" />
                 </>
               )}
@@ -188,12 +191,12 @@ export default function LoginPage() {
               <div className="w-full border-t border-border" />
             </div>
             <div className="relative flex justify-center text-xs">
-              <span className="bg-card px-2 text-muted-foreground">حساب ندارید؟</span>
+              <span className="bg-card px-2 text-muted-foreground">{isEnglish ? "Don't have an account?" : "حساب ندارید؟"}</span>
             </div>
           </div>
 
           <Button asChild variant="outline" className="w-full h-11">
-            <Link to="/signup">ایجاد حساب جدید</Link>
+            <Link to="/signup">{isEnglish ? "Create an account" : "ایجاد حساب جدید"}</Link>
           </Button>
 
           {import.meta.env.DEV && (
@@ -206,7 +209,7 @@ export default function LoginPage() {
                 }}
                 className="hover:text-warning transition"
               >
-                ⚡ ورود سریع توسعه‌دهنده
+                {isEnglish ? "⚡ Developer quick sign-in" : "⚡ ورود سریع توسعه‌دهنده"}
               </button>
               <button
                 type="button"
@@ -214,7 +217,7 @@ export default function LoginPage() {
                 className="hover:text-primary transition inline-flex items-center gap-1"
               >
                 <Play className="h-3 w-3" />
-                حالت نمایشی
+                {isEnglish ? "Demo mode" : "حالت نمایشی"}
               </button>
             </div>
           )}

@@ -14,10 +14,14 @@ import { ArrowLeft, Building2, ChevronDown, Map, School, Users, BarChart3, Trend
 import { useMemo, useState, type ReactNode } from 'react';
 import { NationalTargetsCard } from '@/components/NationalTargetsCard';
 import { AcademicRollupDashboard } from '@/components/academic/AcademicRollupDashboard';
+import { EducationMapPreview } from '@/components/geography/EducationMapPreview';
+import { useLocalization } from '@/contexts/LocalizationContext';
 
 export default function MinistryDashboard() {
   const { isDemoMode } = useAuth();
   const { t } = useTranslation();
+  const { language } = useLocalization();
+  const isEnglish = language === 'en';
 
   const { data, loading, error, refetch } = useSubmissions({ enabled: !isDemoMode });
   const { approve, reject, isUpdating } = useSubmissionActions();
@@ -62,13 +66,13 @@ export default function MinistryDashboard() {
           <div className="max-w-2xl">
             <Badge variant="secondary" className="mb-4 gap-2 border border-primary/10 bg-card/70 px-3 py-1">
               <Building2 className="h-3.5 w-3.5" />
-              مرکز نظارت ملی
+              {isEnglish ? 'National oversight center' : 'مرکز نظارت ملی'}
             </Badge>
             <h1 className="text-2xl font-bold leading-snug sm:text-3xl">{t('ministry.dashboard')}</h1>
             <p className="mt-2 max-w-xl text-sm leading-7 text-muted-foreground">{t('ministry.nationalDesc')}</p>
             <Button asChild variant="outline" className="mt-5 bg-card/80">
               <Link to="/ministry/analytics">
-                مشاهده تحلیل ملی
+                {isEnglish ? 'View national analysis' : 'مشاهده تحلیل ملی'}
                 <ArrowLeft aria-hidden="true" />
               </Link>
             </Button>
@@ -77,19 +81,19 @@ export default function MinistryDashboard() {
           <div className="w-full max-w-sm rounded-lg border border-primary/15 bg-card/85 p-5 shadow-sm lg:min-w-[300px]">
             <div className="flex items-center justify-between gap-4">
               <div>
-                <p className="text-xs text-muted-foreground">نرخ تکمیل ارسال</p>
-                <p className="mt-1 text-3xl font-bold tabular-nums">{completionRate.toLocaleString('fa-AF')}٪</p>
+                <p className="text-xs text-muted-foreground">{isEnglish ? 'Submission completion rate' : 'نرخ تکمیل ارسال'}</p>
+                <p className="mt-1 text-3xl font-bold tabular-nums">{completionRate.toLocaleString(isEnglish ? 'en-US' : 'fa-AF')}{isEnglish ? '%' : '٪'}</p>
               </div>
               <span className="flex h-11 w-11 items-center justify-center rounded-lg bg-success/10 text-success">
                 <CheckCircle2 className="h-5 w-5" aria-hidden="true" />
               </span>
             </div>
-            <div className="mt-4 h-2 overflow-hidden rounded-full bg-muted" aria-label={`نرخ تکمیل ${completionRate} فیصد`}>
+            <div className="mt-4 h-2 overflow-hidden rounded-full bg-muted" aria-label={isEnglish ? `Completion rate ${completionRate}%` : `نرخ تکمیل ${completionRate} فیصد`}>
               <div className="h-full rounded-full bg-success " style={{ width: `${completionRate}%` }} />
             </div>
             <div className="mt-3 flex items-center justify-between text-[11px] text-muted-foreground">
-              <span>{stats.approved.toLocaleString('fa-AF')} تأییدشده</span>
-              <span>{stats.pending.toLocaleString('fa-AF')} در انتظار بررسی</span>
+              <span>{stats.approved.toLocaleString(isEnglish ? 'en-US' : 'fa-AF')} {isEnglish ? 'approved' : 'تأییدشده'}</span>
+              <span>{stats.pending.toLocaleString(isEnglish ? 'en-US' : 'fa-AF')} {isEnglish ? 'awaiting review' : 'در انتظار بررسی'}</span>
             </div>
           </div>
         </div>
@@ -98,57 +102,59 @@ export default function MinistryDashboard() {
       {error && (
         <div role="alert" className="flex items-center justify-between gap-4 rounded-lg border border-destructive/30 bg-destructive/10 px-4 py-3 text-destructive">
           <span className="text-sm">{error}</span>
-          <Button variant="ghost" size="sm" onClick={() => void refetch()} className="text-destructive hover:bg-destructive/10 hover:text-destructive">تلاش دوباره</Button>
+          <Button variant="ghost" size="sm" onClick={() => void refetch()} className="text-destructive hover:bg-destructive/10 hover:text-destructive">{isEnglish ? 'Try again' : 'تلاش دوباره'}</Button>
         </div>
       )}
 
-      <section aria-label="شاخص‌های اصلی وزارت" className="grid grid-cols-2 gap-4 xl:grid-cols-4">
-        <MinistryMetricCard label="ولایات" value={stats.provinces} icon={Map} hint="ولایات دارای مکاتب ثبت‌شده" loading={loading && !isDemoMode} />
-        <MinistryMetricCard label="مکاتب" value={stats.schools} icon={School} tone="info" hint="مکاتب ثبت‌شده در سطح ملی" loading={loading && !isDemoMode} />
-        <MinistryMetricCard label="شاگردان" value={stats.students} icon={Users} tone="success" hint="بر اساس آخرین آمار تأییدشده" loading={loading && !isDemoMode} />
-        <MinistryMetricCard label="معلمان" value={stats.teachers} icon={BarChart3} tone="warning" hint="مجموع معلمان در آمار مکاتب" loading={loading && !isDemoMode} />
+      <section aria-label={isEnglish ? 'Key ministry indicators' : 'شاخص‌های اصلی وزارت'} className="grid grid-cols-2 gap-4 xl:grid-cols-4">
+        <MinistryMetricCard label={isEnglish ? 'Provinces' : 'ولایات'} value={stats.provinces} icon={Map} hint={isEnglish ? 'Provinces with registered schools' : 'ولایات دارای مکاتب ثبت‌شده'} loading={loading && !isDemoMode} />
+        <MinistryMetricCard label={isEnglish ? 'Schools' : 'مکاتب'} value={stats.schools} icon={School} tone="info" hint={isEnglish ? 'Schools registered nationwide' : 'مکاتب ثبت‌شده در سطح ملی'} loading={loading && !isDemoMode} />
+        <MinistryMetricCard label={isEnglish ? 'Students' : 'شاگردان'} value={stats.students} icon={Users} tone="success" hint={isEnglish ? 'Based on the latest verified statistics' : 'بر اساس آخرین آمار تأییدشده'} loading={loading && !isDemoMode} />
+        <MinistryMetricCard label={isEnglish ? 'Teachers' : 'معلمان'} value={stats.teachers} icon={BarChart3} tone="warning" hint={isEnglish ? 'Total teachers in school reports' : 'مجموع معلمان در آمار مکاتب'} loading={loading && !isDemoMode} />
       </section>
 
-      <section aria-label="روند ارسال‌ها" className="grid gap-4 md:grid-cols-3">
+      <section aria-label={isEnglish ? 'Submission trends' : 'روند ارسال‌ها'} className="grid gap-4 md:grid-cols-3">
         <KpiCard
-          label="مجموع ارسال‌ها (۱۴ روز اخیر)"
+          label={isEnglish ? 'Total submissions (last 14 days)' : 'مجموع ارسال‌ها (۱۴ روز اخیر)'}
           value={submissionTrend.reduce((a, b) => a + b, 0)}
           icon={BarChart3}
           loading={loading && !isDemoMode}
           sparkline={submissionTrend}
           trend={{ value: submissionDelta }}
-          hint="روند هفتگی"
+          hint={isEnglish ? 'Weekly trend' : 'روند هفتگی'}
         />
         <KpiCard
-          label="تأیید شده"
+          label={isEnglish ? 'Approved' : 'تأیید شده'}
           value={stats.approved}
           icon={TrendingUp}
           tone="success"
           loading={loading && !isDemoMode}
           sparkline={approvedTrend}
-          hint={`${completionRate}% نرخ تکمیل`}
+          hint={isEnglish ? `${completionRate}% completion rate` : `${completionRate}% نرخ تکمیل`}
         />
         <KpiCard
-          label="نسبت معلم/شاگرد"
+          label={isEnglish ? 'Student-to-teacher ratio' : 'نسبت معلم/شاگرد'}
           value={teacherRatio}
           icon={Users}
           tone="info"
           loading={loading && !isDemoMode}
-          hint="شاگرد به ازای هر معلم"
+          hint={isEnglish ? 'Students per teacher' : 'شاگرد به ازای هر معلم'}
         />
       </section>
 
+      {!isDemoMode && <EducationMapPreview />}
+
       {!isDemoMode && (
         <DashboardSection
-          title="نظارت تحصیلی و مقایسه ولایات"
-          description="معلومات تحصیلی، حاضری و مقایسه ولایات"
+          title={isEnglish ? 'Academic oversight and provincial comparison' : 'نظارت تحصیلی و مقایسه ولایات'}
+          description={isEnglish ? 'Academic information, attendance, and provincial comparisons' : 'معلومات تحصیلی، حاضری و مقایسه ولایات'}
         >
           <AcademicRollupDashboard level="ministry" showHeading={false} />
         </DashboardSection>
       )}
 
       {provinceBreakdown && provinceBreakdown.length > 0 && (
-        <DashboardSection title="ولایات" description="نمای کلی مکاتب ثبت‌شده در ولایات">
+        <DashboardSection title={isEnglish ? 'Provinces' : 'ولایات'} description={isEnglish ? 'Overview of registered schools by province' : 'نمای کلی مکاتب ثبت‌شده در ولایات'}>
           <div className="space-y-2">
             {provinceBreakdown.slice(0, 10).map((p) => (
               <div key={p.name} className="flex items-center justify-between rounded-lg border border-border/70 p-3 transition-colors duration-[var(--dur-hover)] hover:bg-muted/50">
@@ -156,14 +162,14 @@ export default function MinistryDashboard() {
                   <Map className="h-4 w-4 text-muted-foreground" />
                   <p className="text-sm font-medium">{p.name}</p>
                 </div>
-                <Badge variant="outline" className="text-xs">{p.schoolCount} مکتب</Badge>
+                <Badge variant="outline" className="text-xs">{p.schoolCount} {isEnglish ? 'schools' : 'مکتب'}</Badge>
               </div>
             ))}
           </div>
         </DashboardSection>
       )}
 
-      <DashboardSection title="اهداف ملی NESP" description="هدف‌ها و وضعیت فعلی برنامه ملی">
+      <DashboardSection title={isEnglish ? 'National NESP targets' : 'اهداف ملی NESP'} description={isEnglish ? 'National program targets and current progress' : 'هدف‌ها و وضعیت فعلی برنامه ملی'}>
         <NationalTargetsCard
           showHeader={false}
           liveValues={{
@@ -174,9 +180,9 @@ export default function MinistryDashboard() {
       </DashboardSection>
 
       {!isDemoMode && (
-        <DashboardSection title="ارسال‌های اخیر ملی" description="آخرین ارسال‌ها و اقدامات تأیید یا رد">
+        <DashboardSection title={isEnglish ? 'Recent national submissions' : 'ارسال‌های اخیر ملی'} description={isEnglish ? 'Latest submissions and approval actions' : 'آخرین ارسال‌ها و اقدامات تأیید یا رد'}>
           <SubmissionList
-            title="ارسال‌های اخیر ملی"
+            title={isEnglish ? 'Recent national submissions' : 'ارسال‌های اخیر ملی'}
             submissions={recent}
             loading={loading}
             showActions
@@ -192,24 +198,24 @@ export default function MinistryDashboard() {
         <Link to="/ministry/submissions" className="rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
           <Card className="group h-full cursor-pointer rounded-lg border-border/70 transition-[border-color,box-shadow,transform] duration-[var(--dur-hover)] hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-glow">
             <CardHeader className="flex flex-row items-center justify-between pb-1">
-              <CardTitle className="text-sm">مشاهده تمام ارسال‌ها</CardTitle>
+              <CardTitle className="text-sm">{isEnglish ? 'View all submissions' : 'مشاهده تمام ارسال‌ها'}</CardTitle>
               <CheckCircle2 className="h-5 w-5 text-primary" />
             </CardHeader>
-            <CardContent><p className="text-xs text-muted-foreground">مرور ملی ارسال‌ها</p></CardContent>
+            <CardContent><p className="text-xs text-muted-foreground">{isEnglish ? 'Review submissions nationwide' : 'مرور ملی ارسال‌ها'}</p></CardContent>
           </Card>
         </Link>
         <Link to="/ministry/analytics" className="rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
           <Card className="group h-full cursor-pointer rounded-lg border-border/70 transition-[border-color,box-shadow,transform] duration-[var(--dur-hover)] hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-glow">
             <CardHeader className="flex flex-row items-center justify-between pb-1">
-              <CardTitle className="text-sm">تحلیل ملی</CardTitle>
+              <CardTitle className="text-sm">{isEnglish ? 'National analysis' : 'تحلیل ملی'}</CardTitle>
               <TrendingUp className="h-5 w-5 text-primary" />
             </CardHeader>
-            <CardContent><p className="text-xs text-muted-foreground">بینش‌های تجمیعی ولایات</p></CardContent>
+            <CardContent><p className="text-xs text-muted-foreground">{isEnglish ? 'Combined provincial insights' : 'بینش‌های تجمیعی ولایات'}</p></CardContent>
           </Card>
         </Link>
       </div>
 
-      <DashboardSection title="بینش‌های تجمیعی" description="خلاصه نرخ‌ها و وضعیت‌های کلیدی ملی">
+      <DashboardSection title={isEnglish ? 'National insights' : 'بینش‌های تجمیعی'} description={isEnglish ? 'Summary of national rates and key status indicators' : 'خلاصه نرخ‌ها و وضعیت‌های کلیدی ملی'}>
         <div className="space-y-2">
           {(loading && !isDemoMode) ? (
             <div className="space-y-2">
@@ -217,9 +223,9 @@ export default function MinistryDashboard() {
             </div>
           ) : (
             <>
-              <InsightRow label="نرخ تکمیل ارسال" value={`${completionRate}%`} />
-              <InsightRow label="ولایات فعال" value={`${stats.provinces}/34`} />
-              <InsightRow label="در انتظار بررسی" value={`${stats.pending}`} />
+              <InsightRow label={isEnglish ? 'Submission completion rate' : 'نرخ تکمیل ارسال'} value={`${completionRate}%`} />
+              <InsightRow label={isEnglish ? 'Active provinces' : 'ولایات فعال'} value={`${stats.provinces}/34`} />
+              <InsightRow label={isEnglish ? 'Awaiting review' : 'در انتظار بررسی'} value={`${stats.pending}`} />
             </>
           )}
         </div>
