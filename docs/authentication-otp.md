@@ -8,7 +8,7 @@ Hosted Auth settings are not deployed by this repository's migrations or by edit
 
 1. In **Authentication → Providers → Email**, enable email signups and **Confirm email**.
 2. In **Authentication → Email Templates → Confirm signup**, set the subject to `SchoolBridge email verification code` and use the contents of `supabase/templates/confirmation.html`. Keep `{{ .Token }}`; remove `{{ .ConfirmationURL }}` and any other active verification link.
-3. In **Authentication → Email Templates → Reset password**, set the subject to `SchoolBridge password recovery code` and use `supabase/templates/recovery.html`. Keep `{{ .Token }}` and remove `{{ .ConfirmationURL }}` and all active reset links.
+3. In **Authentication → Email Templates → Reset password**, set the subject to `Your SchoolBridge verification code` and use `supabase/templates/recovery.html`. Keep `{{ .Token }}` and remove `{{ .ConfirmationURL }}` and all active reset links or reset buttons.
 4. In **Authentication → URL Configuration**, set the Site URL to the SchoolBridge production origin and keep redirect allow-list entries limited to trusted SchoolBridge origins. The OTP forms do not request an email redirect URL.
 5. Set email OTP length to 6 digits, OTP expiry to 3600 seconds (or a shorter policy-approved value), resend frequency to 30 seconds, and a suitably restrictive token-verification rate limit. Ensure the project has a working custom SMTP provider if its built-in email service cannot deliver or customize these templates.
 
@@ -16,7 +16,7 @@ The confirmation and recovery templates are separate. Updating only one leaves t
 
 ## Behavior and safety
 
-- Signup codes are checked with `verifyOtp({ type: 'signup' })`; recovery codes use `verifyOtp({ type: 'recovery' })`.
+- Signup codes are checked with `verifyOtp({ type: 'signup' })`; recovery codes use `verifyOtp({ type: 'recovery' })`. A valid recovery code signs the user in and routes them to the destination allowed by their verified profile; no password-reset form is shown.
 - Recovery requests display a neutral state and do not disclose whether an address exists. Codes and passwords remain in component memory only and are not written to URLs, browser storage, or logs.
 - Supabase is responsible for one-time token verification, expiry, server-side rate limiting, and session creation. The client also enforces a 30-second resend cooldown and prevents duplicate in-flight submissions.
 - Email verification does not assign elevated roles or approve an organizational profile. The existing profile setup, approval hierarchy, and post-auth routing remain authoritative.

@@ -212,8 +212,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         setSession(newSession);
         setUser(newSession?.user ?? null);
 
-        if (event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED') {
+        if (event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED' || event === 'PASSWORD_RECOVERY') {
           if (newSession?.user) {
+            setProfileLoading(true);
             window.setTimeout(() => { void loadUserData(newSession.user.id); }, 0);
           }
         } else if (event === 'SIGNED_OUT') {

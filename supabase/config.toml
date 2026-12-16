@@ -17,7 +17,7 @@ subject = "SchoolBridge email verification code"
 content_path = "./supabase/templates/confirmation.html"
 
 [auth.email.template.recovery]
-subject = "SchoolBridge password recovery code"
+subject = "Your SchoolBridge verification code"
 content_path = "./supabase/templates/recovery.html"
 
 [functions.handle-approval-decision]

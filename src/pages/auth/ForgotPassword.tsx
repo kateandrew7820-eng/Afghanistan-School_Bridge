@@ -1,14 +1,12 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { AlertCircle, ArrowRight, CheckCircle2, Loader2, Mail } from "lucide-react";
+import { AlertCircle, ArrowRight, Loader2, Mail } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { AuthShell } from "@/components/auth/AuthShell";
 import { EmailOtpInput } from "@/components/auth/EmailOtpInput";
-import { PasswordField } from "@/components/auth/PasswordField";
-import { PasswordStrengthMeter, getPasswordStrength } from "@/components/auth/PasswordStrengthMeter";
 import { useCooldown } from "@/hooks/useCooldown";
 import { useAuth } from "@/contexts/AuthContext";
 import { useLocalization } from "@/contexts/LocalizationContext";
@@ -17,8 +15,8 @@ import { getPostAuthRoute } from "@/lib/authRouting";
 import { maskEmail } from "@/lib/authOtp";
 
 const emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-type Step = "email" | "code" | "password" | "success";
-type Action = "send" | "verify" | "update" | null;
+type Step = "email" | "code" | "success";
+type Action = "send" | "verify" | null;
 
 export default function ForgotPasswordPage() {
   const navigate = useNavigate();
@@ -28,12 +26,16 @@ export default function ForgotPasswordPage() {
   const [step, setStep] = useState<Step>("email");
   const [email, setEmail] = useState("");
   const [code, setCode] = useState("");
-  const [password, setPassword] = useState("");
-  const [confirm, setConfirm] = useState("");
+  const [verifiedUserId, setVerifiedUserId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [action, setAction] = useState<Action>(null);
   const guard = useRef(false);
   const cooldown = useCooldown(30);
+
+  useEffect(() => {
+    if (!verifiedUserId || user?.id !== verifiedUserId || profileLoading) return;
+    navigate(getPostAuthRoute(profile, roleTier), { replace: true });
+  }, [verifiedUserId, user?.id, profileLoading, profile, roleTier, navigate]);
 
   const sendCode = async (event?: React.FormEvent) => {
     event?.preventDefault();
@@ -76,7 +78,7 @@ export default function ForgotPasswordPage() {
     guard.current = true;
     setAction("verify");
     setError(null);
-    let hasSession = false;
+    let verifiedUserId: string | null = null;
     let verificationMessage: string | null = null;
     let requestFailed = false;
     try {
@@ -85,7 +87,7 @@ export default function ForgotPasswordPage() {
         token: code,
         type: "recovery",
       });
-      hasSession = !!data.session;
+      verifiedUserId = data.session?.user.id ?? null;
       verificationMessage = verifyError?.message ?? null;
     } catch {
       requestFailed = true;
@@ -93,7 +95,7 @@ export default function ForgotPasswordPage() {
     guard.current = false;
     setAction(null);
 
-    if (requestFailed || verificationMessage || !hasSession) {
+    if (requestFailed || verificationMessage || !verifiedUserId) {
       const message = verificationMessage?.toLowerCase() ?? "";
       setError(requestFailed || message.includes("fetch") || message.includes("network")
         ? (isEnglish ? "Connection interrupted. Please try again." : "اتصال قطع شد. لطفاً دوباره تلاش کنید.")
@@ -101,70 +103,9 @@ export default function ForgotPasswordPage() {
       return;
     }
 
-    setStep("password");
-    setCode("");
-  };
-
-  const updatePassword = async (event: React.FormEvent) => {
-    event.preventDefault();
-    if (guard.current) return;
-
-    if (password.length < 6 || getPasswordStrength(password).score < 2) {
-      setError(isEnglish
-        ? "Use at least 6 characters and add a mix of letters, numbers, or symbols."
-        : "رمز عبور باید حداقل ۶ حرف باشد و ترکیبی از حروف، اعداد یا نشانه‌ها داشته باشد.");
-      return;
-    }
-    if (password !== confirm) {
-      setError(isEnglish ? "Passwords do not match." : "رمزهای عبور مطابقت ندارند.");
-      return;
-    }
-
-    guard.current = true;
-    setAction("update");
-    setError(null);
-    let updateMessage: string | null = null;
-    let requestFailed = false;
-    try {
-      const { error: updateError } = await supabase.auth.updateUser({ password });
-      updateMessage = updateError?.message ?? null;
-    } catch {
-      requestFailed = true;
-    }
-    guard.current = false;
-    setAction(null);
-
-    if (requestFailed || updateMessage) {
-      const message = updateMessage?.toLowerCase() ?? "";
-      if (requestFailed || message.includes("fetch") || message.includes("network")) {
-        setError(isEnglish
-          ? "Connection interrupted. Your password was not changed; please try again."
-          : "اتصال قطع شد. رمز عبور تغییر نکرد؛ لطفاً دوباره تلاش کنید.");
-        return;
-      }
-      if (message.includes("session") || message.includes("expired") || message.includes("token")) {
-        setPassword("");
-        setConfirm("");
-        setCode("");
-        setStep("email");
-        setError(isEnglish
-          ? "Your verification session expired. Request a new code to restart."
-          : "نشست تأیید شما منقضی شده است. برای شروع دوباره کود تازه بگیرید.");
-      } else {
-        setError(isEnglish
-          ? "We couldn't update your password. Check the requirements and try again."
-          : "تغییر رمز عبور ممکن نشد. شرایط رمز عبور را بررسی کرده و دوباره تلاش کنید.");
-      }
-      return;
-    }
-
-    setPassword("");
-    setConfirm("");
+    setVerifiedUserId(verifiedUserId);
     setStep("success");
-  };
-
-  const continueToSchoolBridge = () => {
-    navigate(user ? getPostAuthRoute(profile, roleTier) : "/login", { replace: true });
+    setCode("");
   };
 
   const title = isEnglish ? "Reset password" : "بازنشانی رمز عبور";
@@ -182,9 +123,7 @@ export default function ForgotPasswordPage() {
               ? (isEnglish ? "Forgot your password?" : "رمز عبور را فراموش کرده‌اید؟")
               : step === "code"
                 ? (isEnglish ? "Check your email" : "ایمیل خود را بررسی کنید")
-                : step === "password"
-                  ? (isEnglish ? "Create a new password" : "رمز عبور جدید بسازید")
-                  : (isEnglish ? "Password updated successfully" : "رمز عبور با موفقیت تغییر کرد")}
+                : (isEnglish ? "Code verified" : "کود تأیید شد")}
           </CardTitle>
           <CardDescription>
             {step === "email"
@@ -195,13 +134,9 @@ export default function ForgotPasswordPage() {
                 ? (isEnglish
                   ? "Enter the six-digit code sent to"
                   : "کود شش‌رقمی فرستاده‌شده به این ایمیل را وارد کنید:")
-                : step === "password"
-                  ? (isEnglish
-                    ? "Your email is verified. Choose a strong password for your account."
-                    : "ایمیل شما تأیید شد. برای حساب خود رمز عبور قوی انتخاب کنید.")
-                  : (isEnglish
-                    ? "Your SchoolBridge account is ready to use."
-                    : "حساب پل آموزش شما آماده استفاده است.")}
+                : (isEnglish
+                  ? "Taking you to your SchoolBridge account…"
+                  : "در حال انتقال به حساب پل آموزش شما…")}
           </CardDescription>
         </CardHeader>
 
@@ -293,56 +228,9 @@ export default function ForgotPasswordPage() {
             </form>
           )}
 
-          {step === "password" && (
-            <form onSubmit={updatePassword} className="space-y-4" noValidate>
-              <PasswordField
-                id="recovery-password"
-                label={isEnglish ? "New password" : "رمز عبور جدید"}
-                autoComplete="new-password"
-                value={password}
-                onChange={(event) => {
-                  setPassword(event.target.value);
-                  setError(null);
-                }}
-                disabled={action === "update"}
-                showCapsLockWarning
-                hint={isEnglish ? "At least 6 characters; use a mix of letters, numbers, or symbols." : "حداقل ۶ حرف؛ از ترکیب حروف، اعداد یا نشانه‌ها استفاده کنید."}
-              />
-              <PasswordStrengthMeter password={password} />
-              <PasswordField
-                id="recovery-password-confirm"
-                label={isEnglish ? "Confirm new password" : "تأیید رمز عبور جدید"}
-                autoComplete="new-password"
-                value={confirm}
-                onChange={(event) => {
-                  setConfirm(event.target.value);
-                  setError(null);
-                }}
-                disabled={action === "update"}
-                error={confirm && password !== confirm ? (isEnglish ? "Passwords do not match." : "رمزهای عبور مطابقت ندارند.") : undefined}
-              />
-              <Button type="submit" disabled={action !== null || !password || !confirm || password !== confirm} className="h-11 w-full font-semibold">
-                {action === "update" && <Loader2 className="ml-2 h-4 w-4 animate-spin" />}
-                {action === "update" ? (isEnglish ? "Updating password…" : "در حال تغییر رمز عبور…") : (isEnglish ? "Reset password" : "تغییر رمز عبور")}
-              </Button>
-            </form>
-          )}
-
           {step === "success" && (
-            <div className="space-y-4 text-center">
-              <CheckCircle2 className="mx-auto h-10 w-10 text-success" aria-hidden="true" />
-              <p className="text-sm text-muted-foreground">
-                {isEnglish ? "Your SchoolBridge account is ready." : "حساب پل آموزش شما آماده است."}
-              </p>
-              <Button
-                type="button"
-                onClick={continueToSchoolBridge}
-                disabled={profileLoading}
-                className="h-11 w-full font-semibold"
-              >
-                {profileLoading && <Loader2 className="ml-2 h-4 w-4 animate-spin" />}
-                {isEnglish ? "Continue to SchoolBridge" : "ادامه به پل آموزش"}
-              </Button>
+            <div className="flex justify-center py-2" role="status" aria-live="polite">
+              <Loader2 className="h-6 w-6 animate-spin text-primary" aria-hidden="true" />
             </div>
           )}
         </CardContent>

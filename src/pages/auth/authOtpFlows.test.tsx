@@ -8,7 +8,6 @@ import SignupPage from "./Signup";
 const mocks = vi.hoisted(() => ({
   resetPasswordForEmail: vi.fn(),
   verifyOtp: vi.fn(),
-  updateUser: vi.fn(),
   resend: vi.fn(),
   signUp: vi.fn(),
 }));
@@ -18,7 +17,6 @@ vi.mock("@/integrations/supabase/client", () => ({
     auth: {
       resetPasswordForEmail: mocks.resetPasswordForEmail,
       verifyOtp: mocks.verifyOtp,
-      updateUser: mocks.updateUser,
       resend: mocks.resend,
     },
   },
@@ -71,8 +69,7 @@ describe("email OTP authentication flows", () => {
       value: () => null,
     });
     mocks.resetPasswordForEmail.mockResolvedValue({ error: null });
-    mocks.verifyOtp.mockResolvedValue({ data: { session: { access_token: "test-session" } }, error: null });
-    mocks.updateUser.mockResolvedValue({ error: null });
+    mocks.verifyOtp.mockResolvedValue({ data: { session: { access_token: "test-session", user: { id: "verified-user" } } }, error: null });
     mocks.resend.mockResolvedValue({ error: null });
     mocks.signUp.mockResolvedValue({ error: null, requiresEmailVerification: true });
   });
@@ -82,7 +79,7 @@ describe("email OTP authentication flows", () => {
     vi.unstubAllGlobals();
   });
 
-  it("recovers a password with a recovery OTP and routes through the verified role", async () => {
+  it("routes to the verified user's dashboard after a correct recovery OTP", async () => {
     renderFlow(<ForgotPasswordPage />);
 
     fireEvent.change(screen.getByLabelText("Email address"), { target: { value: "member@example.org" } });
@@ -97,13 +94,8 @@ describe("email OTP authentication flows", () => {
       type: "recovery",
     }));
 
-    fireEvent.change(screen.getByLabelText("New password"), { target: { value: "StrongPass!234" } });
-    fireEvent.change(screen.getByLabelText("Confirm new password"), { target: { value: "StrongPass!234" } });
-    fireEvent.click(screen.getByRole("button", { name: "Reset password" }));
-    await waitFor(() => expect(mocks.updateUser).toHaveBeenCalledWith({ password: "StrongPass!234" }));
-
-    fireEvent.click(screen.getByRole("button", { name: "Continue to SchoolBridge" }));
     expect(await screen.findByText("Province dashboard")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /reset password/i })).not.toBeInTheDocument();
   });
 
   it("verifies signup OTPs using the signup type before continuing onboarding", async () => {
